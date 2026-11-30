@@ -2,7 +2,7 @@
 
 Working code for the guide "Zerobus Ingest in Databricks: Events to Delta, No Kafka". It sends order events into a managed Delta table with the Python SDK (JSON and protobuf) and with REST, and tests schema errors and duplicates.
 
-Zerobus Ingest into default storage is generally available as of November 2, 2026.
+Ingesting into tables backed by default storage with Zerobus Ingest became generally available on November 2, 2026.
 
 ## What is here
 

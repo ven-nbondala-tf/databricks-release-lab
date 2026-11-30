@@ -49,6 +49,11 @@ Short names for URLs: OV = /ingestion/zerobus-overview, ING = /ingestion/zerobus
 | 41 | Free Edition / serverless-only workspace support for Zerobus: not mentioned on any page. Free Edition is not an Azure workspace; check separately in the workspace. | all | NOT FOUND | 2026-11-29 |
 | 42 | Pricing numbers ($/DBU): not on docs pages. | OV | NOT FOUND | 2026-11-29 |
 
+## Status of Zerobus Ingest itself (checked 2026-11-30)
+- No page gives a release stage for the service as a whole. Overview (https://learn.microsoft.com/en-us/azure/databricks/ingestion/zerobus-overview, updated 2026-10-01) gives none.
+- November 2026 release note, dated November 2, 2026: "Zerobus Ingest into default storage is now generally available": "Ingesting into tables backed by default storage with Zerobus Ingest in Lakeflow Connect is now generally available." (https://learn.microsoft.com/en-us/azure/databricks/release-notes/product/2026/november)
+- Release stages page (https://learn.microsoft.com/en-us/azure/databricks/ingestion/zerobus-release-stages, 2026-11-06) lists stages per interface, format and feature, and lists default storage tables as Generally Available. It has no row for the service as a whole.
+
 ## Quickstart code
 
 Install:

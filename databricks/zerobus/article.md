@@ -9,7 +9,7 @@ Tags: Databricks, Data Engineering, Zerobus, Delta Lake, Streaming
 
 ---
 
-Getting application events into a Delta table has usually meant four moving parts: the app, a message bus such as Kafka or Event Hubs, a streaming job, and the table. Zerobus Ingest in Databricks replaces that chain with one API call. Your app opens a stream to a table, sends records, and the service stores them durably and writes them to the table, generally available since November 2, 2026. This guide builds a small order events pipeline, shows the timings and exact errors, and explains when you still need a message bus. The complete code for this guide is on GitHub: [databricks/zerobus](https://github.com/ven-nbondala-tf/databricks-release-lab/tree/main/databricks/zerobus).
+Getting application events into a Delta table has usually meant four moving parts: the app, a message bus such as Kafka or Event Hubs, a streaming job, and the table. Zerobus Ingest in Databricks replaces that chain with one API call. Your app opens a stream to a table, sends records, and the service stores them durably and writes them to the table. On November 2, 2026, writing into tables backed by default storage became generally available. This guide builds a small order events pipeline, shows the timings and exact errors, and explains when you still need a message bus. The complete code for this guide is on GitHub: [databricks/zerobus](https://github.com/ven-nbondala-tf/databricks-release-lab/tree/main/databricks/zerobus).
 
 [VIDEO: https://youtu.be/aMa-2KPBA54]
 Caption: A short walkthrough of sending order events with Zerobus Ingest.
@@ -22,6 +22,7 @@ Zerobus Ingest is a serverless service that accepts records from your applicatio
 
 - It accepts JSON, protobuf and Apache Arrow records over gRPC SDKs for Python, Java, Rust, Go and TypeScript, and JSON over REST. These are generally available.
 - MQTT is in Beta, and the Kafka compatible endpoint is in Public Preview. The documentation pages differ on the status of OpenTelemetry, so check the current release notes before you rely on it.
+- Ingesting into tables backed by default storage became generally available on November 2, 2026. The documentation gives no single release stage for the service itself. It lists a stage for each interface, record format and feature on its release stages page.
 - It runs on serverless compute, and you do not size or manage anything.
 - Delivery is at least once. An acknowledgment means the record is durable, not yet queryable.
 - The documentation gives about 150 ms to durability and about 5 seconds to the table.
