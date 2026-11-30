@@ -11,7 +11,7 @@ Tags: Databricks, Data Engineering, Zerobus, Delta Lake, Streaming
 
 Getting application events into a Delta table has usually meant four moving parts: the app, a message bus such as Kafka or Event Hubs, a streaming job, and the table. Zerobus Ingest in Databricks replaces that chain with one API call. Your app opens a stream to a table, sends records, and the service stores them durably and writes them to the table, generally available since November 2, 2026. This guide builds a small order events pipeline, shows the timings and exact errors, and explains when you still need a message bus. The complete code for this guide is on GitHub: https://github.com/ven-nbondala-tf/databricks-release-lab/tree/main/databricks/zerobus.
 
-[VIDEO: add the YouTube link here]
+[VIDEO: https://youtu.be/aMa-2KPBA54]
 Caption: A short walkthrough of sending order events with Zerobus Ingest.
 
 [image: old-vs-zerobus.png | Caption: The usual chain from an app to a Delta table, and the same path with Zerobus Ingest. | Alt: Two flows side by side. Before: an app sends to Kafka or Event Hubs, then a streaming job, then a Delta table. With Zerobus: an app sends to Zerobus Ingest, then a Delta table.]
