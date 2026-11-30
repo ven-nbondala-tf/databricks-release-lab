@@ -55,7 +55,7 @@ In our test, the Python SDK requested the `all-apis` scope when it signed in, so
 | 3 | `make_proto.py`, `send_proto.py` | Generates a protobuf schema from the table and sends the same events |
 | 4 | `send_rest.py` | Sends over REST: one record, a batch, JSONL, and two error cases |
 | 5 | `schema_rules.py` | Adds a column on an open stream and sends wrong-type records |
-| 6 | `dedupe.py` | Sends the same events twice and creates a view and a materialized view that remove duplicates |
+| 6 | `dedupe.py`, `timestamp_check.py` | Sends the same events twice and creates a view and a materialized view that remove duplicates; checks what is stored for timestamps in seconds |
 | 7 | `timings.py` | Repeats the JSON and protobuf runs five times |
 | 8 | `usage.py` | Reads the Zerobus system tables and billing usage |
 

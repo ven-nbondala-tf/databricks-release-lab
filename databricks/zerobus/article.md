@@ -47,7 +47,7 @@ A producer opens a stream to one table. A stream is a persistent gRPC connection
 
 [image: sequence.png | Caption: The producer receives an acknowledgment when the record is durable. Materialization into the table follows. | Alt: A sequence diagram with four participants: producer, Zerobus stream, durable storage and Delta table. The producer opens a stream, sends records, the stream validates and stores them, and acknowledges. The stream then materializes the records into the table, and the producer closes the stream.]
 
-Because the acknowledgment and the table write are separate, a record can be acknowledged and not yet visible in a query. Throughput scales by opening more streams and running more producers. The documented limits are 100 MB per second and 100,000 records per second per stream, 10 GB per second per table, 10 MB per record, and 10,000 requests per second for REST.
+Because the acknowledgment and the table write are separate, a record can be acknowledged and not yet visible in a query. Throughput scales by opening more streams and running more producers. The documented default quotas are 100 MB per second and 100,000 records per second per stream, 10 GB per second per table, 10 MB per record, and 10,000 requests per second for REST.
 
 ## Step-by-step guide
 
@@ -173,7 +173,7 @@ Use `application/jsonl` to send several records in one request, one JSON object 
 
 ## Example: order events from an app
 
-Warning: send TIMESTAMP values in JSON as integer epoch microseconds only. A float number of seconds is accepted silently and lands in 1970, and an ISO string is rejected.
+Warning: send TIMESTAMP values in JSON as integer epoch microseconds only. A value in whole seconds, such as `1796020691`, is accepted silently, is read as microseconds and lands in 1970. A float with a fraction and an ISO string are rejected.
 
 This example sends the same 1,000 order events three ways and records how long each takes. Each time is the median over five runs, with the range in brackets. The events are four per order: placed, payment captured, shipped and delivered.
 
@@ -194,16 +194,11 @@ Delivery is at least once, so a producer that does not see an acknowledgment and
 
 ```sql
 CREATE MATERIALIZED VIEW <catalog>.zerobus_demo.order_events_dedup AS
-SELECT event_id,
-       MAX(order_id)    AS order_id,
-       MAX(event_type)  AS event_type,
-       MAX(amount)      AS amount,
-       MAX(event_time)  AS event_time
-FROM <catalog>.zerobus_demo.order_events
-GROUP BY event_id;
+SELECT * FROM <catalog>.zerobus_demo.order_events
+QUALIFY ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY event_time DESC) = 1;
 ```
 
-Both the view with `ROW_NUMBER()` and the materialized view return 100 rows and 100 distinct IDs for that test.
+The same query works as a view: `CREATE VIEW ... AS` with the same `SELECT`. In the test, both the view and the materialized view return 100 rows and 100 distinct IDs.
 
 ## Zerobus or a message bus?
 
@@ -214,7 +209,7 @@ Keep Kafka or Event Hubs when several consumers read the same stream, when you n
 ## Things to know
 
 - **Schema.** Send records that match the table exactly. A string where a DOUBLE is expected fails with `Record decoder/encoder error: invalid float literal at line 1 column 137. Error Code: 4044, Error State: 3.` An object fails with `invalid type: map, expected a 64-bit floating point value`. Column names are case sensitive: `ORDER_ID` fails with `unrecognized field name 'ORDER_ID'`.
-- **Timestamps.** Send integer epoch microseconds for TIMESTAMP columns in JSON. An ISO string fails with `invalid digit found in string`. A float number of seconds is accepted without an error and is read as microseconds, so the value lands in 1970.
+- **Timestamps.** Send integer epoch microseconds for TIMESTAMP columns in JSON. An ISO string fails with `invalid digit found in string`. A value in whole seconds, as an integer or a float such as `1796020691.0`, is accepted without an error and read as microseconds, so the stored value lands in 1970 (for example `1970-01-01 00:29:56`). A float with a fraction fails with `expected integer value`.
 - **Required columns.** A record without a NOT NULL column fails with `The record is missing a value for the required field "event_id", which must contain a value according to the schema. Error Code: 4045, Error State: 0.`
 - **New columns.** A column added with `ALTER TABLE ... ADD COLUMN` while a stream is open is rejected on that stream until you open a new one. The record fails with `Record decoder/encoder error: unrecognized field name 'coupon_code' ... Error Code: 4044, Error State: 3.` Old-shape records keep working on the open stream. Close the stream and open a new one to send the new column.
 - **REST errors.** A wrong content type returns HTTP 415 with `This endpoint accepts application/json, application/jsonl`, and a bad token returns HTTP 401.
@@ -224,14 +219,14 @@ Keep Kafka or Event Hubs when several consumers read the same stream, when you n
 ## Best practices
 
 - Put a stable event ID in every record and remove duplicates downstream.
-- Use a service principal with a short-lived secret kept in an environment variable, and delete the secret when you are done.
+- Use a dedicated service principal with a short-lived secret. Keep the secret in a secret manager, load it into the environment when the producer starts, and rotate it.
 - Send in batches and wait for the acknowledgment once, instead of after every record.
 - Use protobuf when payload size matters, and JSON when you want the quickest start.
 - Keep producers in the same region as the workspace.
 
 ## Summary
 
-Zerobus Ingest lets an application write events straight into a Unity Catalog table, with a durable acknowledgment and no broker or streaming job. The main point to remember is that an acknowledgment means the record is stored, and the table follows a few seconds later. Use it when one producer feeds one table, and keep a message bus when many consumers or replay are involved.
+Zerobus Ingest lets an application write events straight into a Unity Catalog table, with a durable acknowledgment and no broker or streaming job. Remember that an acknowledgment means the record is stored, and the table follows a few seconds later. Use it when one producer feeds one table, and keep a message bus when many consumers or replay are involved.
 
 How do you move events into Delta today, and which part of that chain would you remove first?
 
