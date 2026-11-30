@@ -15,7 +15,7 @@ CATALOG = os.environ.get("CATALOG", "main")
 SCHEMA = os.environ.get("ZEROBUS_SCHEMA", "zerobus_demo")
 WORKSPACE_ID = os.environ["ZEROBUS_WORKSPACE_ID"]
 REGION = os.environ["ZEROBUS_REGION"]
-ENDPOINT = os.environ.get("ZEROBUS_ENDPOINT", f"https://{WORKSPACE_ID}.zerobus.{REGION}.cloud.databricks.com")
+ENDPOINT = os.environ.get("ZEROBUS_ENDPOINT") or f"https://{WORKSPACE_ID}.zerobus.{REGION}.azuredatabricks.net"
 
 
 def call(path, body=None, method=None, token=None):
@@ -83,16 +83,12 @@ def service_principal(table, name="zerobus-demo-sp", scopes=("zerobus",), lifeti
             call(f"/api/2.0/preview/scim/v2/ServicePrincipals/{sp_id}", method="DELETE")
 
 
-# --- A token from a scoped secret -------------------------------------------------------------------------------------
-# The SDK's own token request asks for the all-apis scope, which a scoped secret does not have. This provider asks for the
-# secret's own scope instead and sends the same headers the SDK sends (authorization and x-databricks-zerobus-table-name).
+# --- A token for the REST interface -----------------------------------------------------------------------------------
 import base64
 import urllib.parse
 
-from zerobus import HeadersProvider
 
-
-def mint_token(table, scope="zerobus"):
+def mint_token(table, scope="all-apis"):
     """Request a Zerobus write token for one table. Returns (HTTP status, token or error body)."""
     cat, sch, _ = table.split(".")
     details = [
@@ -115,21 +111,6 @@ def mint_token(table, scope="zerobus"):
         except ValueError:
             return e.code, {}
 
-
-class ScopedHeaders(HeadersProvider):
-    def __init__(self, table, scope="zerobus"):
-        self.table, self.scope, self.token = table, scope, None
-
-    def get_headers(self):
-        if self.token is None:
-            st, t = mint_token(self.table, self.scope)
-            if st != 200:
-                raise RuntimeError(f"token request failed: HTTP {st} {t}")
-            self.token = t
-        return [("authorization", f"Bearer {self.token}"), ("x-databricks-zerobus-table-name", self.table)]
-
-    def invalidate(self):
-        self.token = None
 
 
 # --- A service principal that lives for the whole test run, with one short-lived secret per script ----------------------
@@ -160,10 +141,10 @@ def ensure_service_principal(table=TABLE, name="zerobus-demo-sp"):
 
 
 @contextlib.contextmanager
-def scoped_secret(scopes=("zerobus",), lifetime="3600s"):
-    """One short-lived scoped secret for the service principal, kept only in this process, deleted on exit."""
+def scoped_secret(scopes=(), lifetime="3600s"):
+    """One short-lived secret for the service principal, kept only in this process, deleted on exit."""
     info = ensure_service_principal()
-    st, sec = call(f"/api/2.0/accounts/servicePrincipals/{info['sp_id']}/credentials/secrets", {"lifetime": lifetime, "scopes": list(scopes)})
+    st, sec = call(f"/api/2.0/accounts/servicePrincipals/{info['sp_id']}/credentials/secrets", {"lifetime": lifetime, **({"scopes": list(scopes)} if scopes else {})})
     if st != 200:
         raise SystemExit(f"could not create the secret: HTTP {st} {sec}")
     os.environ["ZEROBUS_CLIENT_ID"] = info["app_id"]
@@ -179,7 +160,8 @@ def new_stream(table=TABLE, properties=None, options=None):
     from zerobus.sdk.shared import TableProperties
     from zerobus.sdk.sync import ZerobusSdk
     sdk = ZerobusSdk(ENDPOINT, HOST)
-    return sdk.create_stream(table_properties=properties or TableProperties(table), options=options, headers_provider=ScopedHeaders(table))
+    return sdk.create_stream(os.environ["ZEROBUS_CLIENT_ID"], os.environ["ZEROBUS_CLIENT_SECRET"],
+                             properties or TableProperties(table), options)
 
 
 def wait_for_rows(where, expected, timeout=90):

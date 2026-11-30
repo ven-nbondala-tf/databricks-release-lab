@@ -37,7 +37,13 @@ export ZEROBUS_WORKSPACE_ID="<workspace-id>"
 export ZEROBUS_REGION="<region>"
 ```
 
-The scripts create a service principal with a `zerobus` scoped secret that lasts one hour. Each script creates its own secret in memory and deletes it when it ends. Nothing is written to disk except the service principal's IDs in `tests/.sp.json` (ignored by git).
+The endpoint is `https://<workspace-id>.zerobus.<region>.azuredatabricks.net`. If yours differs, set `ZEROBUS_ENDPOINT` to the full URL.
+
+The scripts create a service principal and give each script its own OAuth secret that lasts one hour. The secret stays in memory and is deleted when the script ends. Nothing is written to disk except the service principal's IDs in `tests/.sp.json` (ignored by git).
+
+In our test, the Python SDK requested the `all-apis` scope when it signed in, so a secret scoped only to `zerobus` was refused with `access_denied`. The scripts therefore create a secret without a scope restriction. `python tests/probe.py zerobus` reproduces the refusal with a `zerobus` scoped secret.
+
+The saved outputs in `tests/` were captured before the scripts were simplified to this sign-in, so rerun them to refresh the numbers.
 
 ## Run
 

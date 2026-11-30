@@ -23,16 +23,13 @@ for s in (f"CREATE SCHEMA IF NOT EXISTS {z.CATALOG}.{z.SCHEMA}", f"DROP TABLE IF
     if state != "SUCCEEDED":
         sys.exit("probe stopped: setup failed")
 
-scopes = tuple(x for x in sys.argv[1:] if not x.startswith("--")) or ("zerobus",)
+scopes = tuple(x for x in sys.argv[1:] if not x.startswith("--")) or ()
 with z.service_principal(TABLE, scopes=() if "--none" in sys.argv else scopes) as sp:
     print("secret scopes:", sp["secret_scopes"])
     import os
     try:
         sdk = ZerobusSdk(z.ENDPOINT, z.HOST)
-        if "--sdk-oauth" in sys.argv:  # the SDK's own token request (asks for all-apis)
-            stream = sdk.create_stream(os.environ["ZEROBUS_CLIENT_ID"], os.environ["ZEROBUS_CLIENT_SECRET"], TableProperties(TABLE))
-        else:  # a token minted from the scoped secret
-            stream = sdk.create_stream(table_properties=TableProperties(TABLE), headers_provider=z.ScopedHeaders(TABLE, scopes[0]))
+        stream = sdk.create_stream(os.environ["ZEROBUS_CLIENT_ID"], os.environ["ZEROBUS_CLIENT_SECRET"], TableProperties(TABLE))
         t0 = time.time()
         offset = stream.ingest_record_offset({"event_id": "probe-1", "note": "hello"})
         stream.wait_for_offset(offset)

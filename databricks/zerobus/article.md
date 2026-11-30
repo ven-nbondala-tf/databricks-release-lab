@@ -21,7 +21,7 @@ Caption: A short walkthrough of sending order events with Zerobus Ingest.
 Zerobus Ingest is a serverless service that accepts records from your application and writes them to a Unity Catalog table. You name the target table, send records that match its schema, and the service validates them, stores them durably, acknowledges them, and then materializes them in the table.
 
 - It accepts JSON, protobuf and Apache Arrow records over gRPC SDKs for Python, Java, Rust, Go and TypeScript, and JSON over REST. These are generally available.
-- OpenTelemetry is listed as generally available on the release stages page. MQTT is in Beta, and the Kafka compatible endpoint is in Public Preview.
+- MQTT is in Beta, and the Kafka compatible endpoint is in Public Preview. The documentation pages differ on the status of OpenTelemetry, so check the current release notes before you rely on it.
 - It runs on serverless compute, and you do not size or manage anything.
 - Delivery is at least once. An acknowledgment means the record is durable, not yet queryable.
 - The documentation gives about 150 ms to durability and about 5 seconds to the table.
@@ -34,11 +34,11 @@ Choose a message bus when several systems must consume the same events, when con
 
 ## Prerequisites
 
-- A Unity Catalog workspace in a region where Zerobus Ingest is available. Default storage and Free Edition both work.
+- A Unity Catalog workspace in a region where Zerobus Ingest is available, with default storage.
 - A managed Delta table in Unity Catalog.
 - A service principal with an OAuth secret, and the permissions listed in Step 2.
 - Python 3.9 or above and the `databricks-zerobus-ingest-sdk` package for the SDK steps.
-- A workspace ID and a region, which give you the endpoint: `https://<workspace-id>.zerobus.<region>.cloud.databricks.com` on AWS, and `<workspace-id>.zerobus.<region>.azuredatabricks.net` on Azure.
+- A workspace ID and a region, which give you the endpoint: `<workspace-id>.zerobus.<region>.azuredatabricks.net`. Add `https://` in front when you pass it to an SDK.
 
 ## How it works
 
@@ -73,7 +73,7 @@ CLUSTER BY (order_id);
 
 [image: 01-table-details.png | Caption: The table in Catalog Explorer, a managed table clustered by order_id. | Alt: The Details tab of the order_events table in Catalog Explorer. The table type is Managed, and the clustering columns show order_id.]
 
-**Step 2: Create a service principal with a scoped secret**
+**Step 2: Create a service principal and a secret**
 
 Producers should not use a personal token. A service principal needs three grants on the path to the table, plus the workspace access entitlement.
 
@@ -83,7 +83,7 @@ GRANT USE SCHEMA ON SCHEMA <catalog>.zerobus_demo TO `<service-principal-applica
 GRANT MODIFY, SELECT ON TABLE <catalog>.zerobus_demo.order_events TO `<service-principal-application-id>`;
 ```
 
-Create an OAuth secret for the service principal with the `zerobus` scope and a short lifetime, and keep it in an environment variable. Do not write it into code or commit it.
+Create an OAuth secret for the service principal with a short lifetime, and keep it in an environment variable. Do not write it into code or commit it.
 
 ```bash
 export ZEROBUS_CLIENT_ID="<service-principal-application-id>"
@@ -96,11 +96,8 @@ export ZEROBUS_CLIENT_SECRET="<oauth-secret>"
 
 The SDK keeps one stream open and returns an offset for every record, so you can send thousands of records and wait once. Install the package with `pip install databricks-zerobus-ingest-sdk`.
 
-The SDK requests a token with the `all-apis` scope on its own. A secret limited to the `zerobus` scope is refused with `access_denied` and "Scopes 'all-apis' are not assigned to the client". To keep the secret scoped, pass a headers provider that requests a `zerobus` token for this table:
-
 ```python
-import base64, json, os, urllib.parse, urllib.request
-from zerobus import HeadersProvider
+import os
 from zerobus.sdk.shared import TableProperties
 from zerobus.sdk.sync import ZerobusSdk
 
@@ -108,46 +105,15 @@ HOST = os.environ["DATABRICKS_HOST"]            # https://<workspace-url>
 WORKSPACE_ID = os.environ["ZEROBUS_WORKSPACE_ID"]
 REGION = os.environ["ZEROBUS_REGION"]
 TABLE = "<catalog>.zerobus_demo.order_events"
-ENDPOINT = f"https://{WORKSPACE_ID}.zerobus.{REGION}.cloud.databricks.com"
-
-
-def mint_token(table):
-    cat, sch, _ = table.split(".")
-    details = [
-        {"type": "unity_catalog_privileges", "privileges": ["USE CATALOG"], "object_type": "CATALOG", "object_full_path": cat},
-        {"type": "unity_catalog_privileges", "privileges": ["USE SCHEMA"], "object_type": "SCHEMA", "object_full_path": f"{cat}.{sch}"},
-        {"type": "unity_catalog_privileges", "privileges": ["SELECT", "MODIFY"], "object_type": "TABLE", "object_full_path": table},
-    ]
-    form = urllib.parse.urlencode({
-        "grant_type": "client_credentials",
-        "scope": "zerobus",
-        "resource": f"api://databricks/workspaces/{WORKSPACE_ID}/zerobusDirectWriteApi",
-        "authorization_details": json.dumps(details),
-    }).encode()
-    basic = base64.b64encode(f"{os.environ['ZEROBUS_CLIENT_ID']}:{os.environ['ZEROBUS_CLIENT_SECRET']}".encode()).decode()
-    req = urllib.request.Request(HOST + "/oidc/v1/token", data=form, headers={"Authorization": "Basic " + basic})
-    with urllib.request.urlopen(req) as r:
-        return json.loads(r.read())["access_token"]
-
-
-class ScopedHeaders(HeadersProvider):
-    def __init__(self, table):
-        self.table, self.token = table, None
-
-    def get_headers(self):
-        if self.token is None:
-            self.token = mint_token(self.table)
-        return [("authorization", f"Bearer {self.token}"),
-                ("x-databricks-zerobus-table-name", self.table)]
-
-    def invalidate(self):
-        self.token = None
-
+ENDPOINT = f"https://{WORKSPACE_ID}.zerobus.{REGION}.azuredatabricks.net"
 
 sdk = ZerobusSdk(ENDPOINT, HOST)
-stream = sdk.create_stream(table_properties=TableProperties(TABLE),
-                           options=None, headers_provider=ScopedHeaders(TABLE))
+stream = sdk.create_stream(os.environ["ZEROBUS_CLIENT_ID"],
+                           os.environ["ZEROBUS_CLIENT_SECRET"],
+                           TableProperties(TABLE))
 ```
+
+Create the secret without a scope restriction for this to work. In our test, the Python SDK requested the `all-apis` scope when it signed in, so a secret scoped only to `zerobus` was refused with `access_denied` and "Scopes 'all-apis' are not assigned to the client". Scope rules for tokens and secrets are covered in [Databricks Token Scopes Explained: Least-Privilege Access](https://github.com/ven-nbondala-tf/databricks-release-lab/tree/main/databricks/token-scopes). Because the secret is not scope limited, keep it short-lived and give the service principal only the grants from Step 2.
 
 Now send the events. Each call returns an offset at once. `wait_for_offset` returns when everything up to that offset is durable, and `close` flushes and ends the stream.
 
@@ -188,7 +154,7 @@ Then create the stream with `TableProperties(TABLE, descriptor_proto)` and send 
 
 **Step 6: Send over REST**
 
-Use REST when a device or script cannot hold a gRPC stream. You post JSON to the table's insert URL with a bearer token from the same token request as Step 3.
+Use REST when a device or script cannot hold a gRPC stream. You post JSON to the table's insert URL with a bearer token from the OAuth token request in the Zerobus documentation.
 
 ```bash
 curl -X POST "<endpoint>/zerobus/v1/tables/<catalog>.zerobus_demo.order_events/insert" \
@@ -201,14 +167,16 @@ Use `application/jsonl` to send several records in one request, one JSON object 
 
 ## Example: order events from an app
 
-This example sends the same 1,000 order events three ways and records how long each takes. The events are four per order: placed, payment captured, shipped and delivered.
+Warning: send TIMESTAMP values in JSON as integer epoch microseconds only. A float number of seconds is accepted silently and lands in 1970, and an ISO string is rejected.
+
+This example sends the same 1,000 order events three ways and records how long each takes. Each time is the median over five runs, with the range in brackets. The events are four per order: placed, payment captured, shipped and delivered.
 
 | Format | Send to acknowledgment | Acknowledgment to queryable | Payload for 1,000 events |
 |---|---|---|---|
-| JSON over gRPC | 0.50 s (median of 5 runs) | 2.4 s | 178,450 bytes |
-| Protobuf over gRPC | 0.35 s (median of 5 runs) | 3.3 s | 72,000 bytes |
+| JSON over gRPC | 0.50 s (0.35 to 0.64) | 2.4 s (2.2 to 3.4) | 178,450 bytes |
+| Protobuf over gRPC | 0.35 s (0.19 to 0.56) | 3.3 s (2.2 to 3.5) | 72,000 bytes |
 
-The sends themselves return in a few milliseconds, because the SDK does not wait per record. The wait happens once, at the acknowledgment. The queryable times were measured by polling a serverless warehouse every half second, so they are close to the smallest value that method can show. Both formats reach the table within a few seconds. Protobuf sends about 40 percent of the bytes.
+The sends themselves return in a few milliseconds, because the SDK does not wait per record. The wait happens once, at the acknowledgment. The queryable times are bounded by the method: the script polls a serverless warehouse every 0.5 seconds, so they cannot be shorter than that step. Both formats reach the table within a few seconds. Protobuf sends about 40 percent of the bytes.
 
 REST accepted a single record, a batch of 10 and a JSONL body with HTTP 200 in 350 to 400 ms per request, and the rows were queryable about two seconds later.
 
@@ -242,7 +210,7 @@ Keep Kafka or Event Hubs when several consumers read the same stream, when you n
 - **Schema.** Send records that match the table exactly. A string where a DOUBLE is expected fails with `Record decoder/encoder error: invalid float literal at line 1 column 137. Error Code: 4044, Error State: 3.` An object fails with `invalid type: map, expected a 64-bit floating point value`. Column names are case sensitive: `ORDER_ID` fails with `unrecognized field name 'ORDER_ID'`.
 - **Timestamps.** Send integer epoch microseconds for TIMESTAMP columns in JSON. An ISO string fails with `invalid digit found in string`. A float number of seconds is accepted without an error and is read as microseconds, so the value lands in 1970.
 - **Required columns.** A record without a NOT NULL column fails with `The record is missing a value for the required field "event_id", which must contain a value according to the schema. Error Code: 4045, Error State: 0.`
-- **New columns.** After `ALTER TABLE ... ADD COLUMN`, an open stream keeps accepting the old record shape, but a record with the new column fails with `unrecognized field name 'coupon_code'`. Close the stream and open a new one to send the new column.
+- **New columns.** A column added with `ALTER TABLE ... ADD COLUMN` while a stream is open is rejected on that stream until you open a new one. The record fails with `Record decoder/encoder error: unrecognized field name 'coupon_code' ... Error Code: 4044, Error State: 3.` Old-shape records keep working on the open stream. Close the stream and open a new one to send the new column.
 - **REST errors.** A wrong content type returns HTTP 415 with `This endpoint accepts application/json, application/jsonl`, and a bad token returns HTTP 401.
 - **Errors are not retried.** Schema errors arrive as `NonRetriableException`. Fix the record instead of retrying it.
 - **Billing and usage.** Usage is billed as serverless usage under `billing_origin_product = 'LAKEFLOW_CONNECT'`, with the request type in `product_features.lakeflow_connect.zerobus_request_type`. The system tables `system.lakeflow.zerobus_stream` and `system.lakeflow.zerobus_ingest` (Beta) list streams and committed records per table.
@@ -250,7 +218,7 @@ Keep Kafka or Event Hubs when several consumers read the same stream, when you n
 ## Best practices
 
 - Put a stable event ID in every record and remove duplicates downstream.
-- Use a service principal with a scoped, short-lived secret kept in an environment variable, and delete the secret when you are done.
+- Use a service principal with a short-lived secret kept in an environment variable, and delete the secret when you are done.
 - Send in batches and wait for the acknowledgment once, instead of after every record.
 - Use protobuf when payload size matters, and JSON when you want the quickest start.
 - Keep producers in the same region as the workspace.
