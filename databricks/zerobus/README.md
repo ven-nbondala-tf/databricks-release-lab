@@ -2,7 +2,7 @@
 
 Working code for the guide "Zerobus Ingest in Databricks: Events to Delta, No Kafka". It sends order events into a managed Delta table with the Python SDK (JSON and protobuf) and with REST, and tests schema errors and duplicates.
 
-Zerobus Ingest into default storage is generally available as of November 2, 2026.
+Ingesting into tables backed by default storage with Zerobus Ingest became generally available on November 2, 2026.
 
 ## What is here
 
@@ -55,7 +55,7 @@ In our test, the Python SDK requested the `all-apis` scope when it signed in, so
 | 3 | `make_proto.py`, `send_proto.py` | Generates a protobuf schema from the table and sends the same events |
 | 4 | `send_rest.py` | Sends over REST: one record, a batch, JSONL, and two error cases |
 | 5 | `schema_rules.py` | Adds a column on an open stream and sends wrong-type records |
-| 6 | `dedupe.py` | Sends the same events twice and creates a view and a materialized view that remove duplicates |
+| 6 | `dedupe.py`, `timestamp_check.py` | Sends the same events twice and creates a view and a materialized view that remove duplicates; checks what is stored for timestamps in seconds |
 | 7 | `timings.py` | Repeats the JSON and protobuf runs five times |
 | 8 | `usage.py` | Reads the Zerobus system tables and billing usage |
 

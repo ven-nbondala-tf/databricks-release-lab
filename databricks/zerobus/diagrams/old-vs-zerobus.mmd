@@ -3,7 +3,7 @@ config:
   look: handDrawn
   theme: neutral
 ---
-flowchart LR
+flowchart TB
     subgraph OLD["Before: four parts"]
         direction LR
         A1["App"] --> K["Kafka or Event Hubs<br/>topic, brokers, retention"] --> J["Streaming job<br/>checkpoints, retries"] --> T1["Delta table"]

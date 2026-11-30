@@ -11,6 +11,7 @@ PREFIX = "dedupe"
 N = 100
 batch = events.make_events(N, PREFIX)
 
+z.sql(f"DELETE FROM {z.TABLE} WHERE event_id LIKE '{PREFIX}-%'")  # start from a clean count on a rerun
 with z.scoped_secret():
     for attempt in (1, 2):
         stream = z.new_stream()
@@ -27,15 +28,11 @@ print("rows in the table / distinct event ids:", rows)
 
 view = f"{z.TABLE}_deduped"
 mv = f"{z.TABLE}_dedup"
+select = f"""SELECT * FROM {z.TABLE}
+QUALIFY ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY event_time DESC) = 1"""
 for label, stmt in (
-    ("view", f"""CREATE OR REPLACE VIEW {view} AS
-SELECT * EXCEPT (rn) FROM (
-  SELECT *, ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY event_time) AS rn FROM {z.TABLE}
-) WHERE rn = 1"""),
-    ("materialized view", f"""CREATE OR REPLACE MATERIALIZED VIEW {mv} AS
-SELECT event_id, MAX(order_id) AS order_id, MAX(customer_id) AS customer_id, MAX(event_type) AS event_type,
-       MAX(amount) AS amount, MAX(currency) AS currency, MAX(event_time) AS event_time
-FROM {z.TABLE} GROUP BY event_id"""),
+    ("view", f"CREATE OR REPLACE VIEW {view} AS\n{select}"),
+    ("materialized view", f"CREATE OR REPLACE MATERIALIZED VIEW {mv} AS\n{select}"),
 ):
     state, _, err = z.sql(stmt, wait="50s")
     print(f"create {label}: {state} {z.mask(err or '')}")

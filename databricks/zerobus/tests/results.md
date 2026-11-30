@@ -39,14 +39,20 @@ A rerun after the sign-in change gave the same range as the first round (JSON ac
 ## Exact errors (all `NonRetriableException: Invalid argument: ...`)
 - String for a DOUBLE: `Record decoder/encoder error: invalid float literal at line 1 column 137. Error Code: 4044, Error State: 3.`
 - Object for a DOUBLE: `Record decoder/encoder error: invalid type: map, expected a 64-bit floating point value at line 1 column 122. Error Code: 4044, Error State: 3.`
-- ISO string for TIMESTAMP: `Record decoder/encoder error: invalid digit found in string at line 1 column 186. Error Code: 4044, Error State: 3.` (JSON timestamps must be integer epoch microseconds. Float seconds are accepted silently and land in 1970.)
+- ISO string for TIMESTAMP: `Record decoder/encoder error: invalid digit found in string at line 1 column 186. Error Code: 4044, Error State: 3.` (JSON timestamps must be integer epoch microseconds. See the timestamp check below.)
 - Unknown column: `Record decoder/encoder error: unrecognized field name 'loyalty_tier' at line 1 column 197. Error Code: 4044, Error State: 3.`
 - Wrong-case column: `... unrecognized field name 'ORDER_ID' ... Error Code: 4044, Error State: 3.`
 - Missing NOT NULL column: `The record is missing a value for the required field "event_id", which must contain a value according to the schema. Error Code: 4045, Error State: 0.`
 - New column on an open stream, after `ALTER TABLE ... ADD COLUMN coupon_code STRING`: `Record decoder/encoder error: unrecognized field name 'coupon_code' at line 1 column 193. Error Code: 4044, Error State: 3.` Old-shape records keep working on the open stream. A new stream accepts the new column.
 
+## Timestamp check (`timestamp_check_output.txt`)
+- Whole seconds as an integer or a float with .0 (1796020691, 1796020691.0): acknowledged, stored as 1970-01-01T00:29:56.020Z, `unix_micros` 1796020691. The value was read as microseconds.
+- A float with a fraction (1796020691.008862): rejected, `Record decoder/encoder error: expected integer value at line 1 column 175. Error Code: 4044, Error State: 3.`
+- Integer microseconds: stored correctly.
+- An earlier note said fractional float seconds were accepted silently. That was wrong for this record shape; only whole-second values are accepted.
+
 ## At-least-once
-The same 100 events sent twice: 200 rows, 100 distinct event_id. A view with `ROW_NUMBER()` and a materialized view with `GROUP BY event_id` both return 100 rows.
+The same 100 events sent twice: 200 rows, 100 distinct event_id. A view and a materialized view, both `SELECT * ... QUALIFY ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY event_time DESC) = 1`, return 100 rows and 100 distinct IDs (rerun with that query).
 
 ## Usage and billing
 - `system.lakeflow.zerobus_ingest` (Beta system table, after the rerun): 68 commits, 26,497 records, 3,808,331 bytes for `order_events`; 1 commit, 1 record, 44 bytes for `probe_events`.
