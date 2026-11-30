@@ -1,0 +1,6 @@
+json      send_to_ack_seconds        median 0.50  min 0.35  max 0.64  (n=5)
+json      ack_to_queryable_seconds   median 2.40  min 2.20  max 3.40  (n=5)
+json      payload bytes for 1000 events: 
+protobuf  send_to_ack_seconds        median 0.35  min 0.19  max 0.56  (n=5)
+protobuf  ack_to_queryable_seconds   median 3.30  min 2.20  max 3.50  (n=5)
+protobuf  payload bytes for 1000 events: 73000
