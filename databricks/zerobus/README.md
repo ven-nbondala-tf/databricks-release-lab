@@ -43,8 +43,6 @@ The scripts create a service principal and give each script its own OAuth secret
 
 In our test, the Python SDK requested the `all-apis` scope when it signed in, so a secret scoped only to `zerobus` was refused with `access_denied`. The scripts therefore create a secret without a scope restriction. `python tests/probe.py zerobus` reproduces the refusal with a `zerobus` scoped secret.
 
-The saved outputs in `tests/` were captured before the scripts were simplified to this sign-in, so rerun them to refresh the numbers.
-
 ## Run
 
 `tests/run_all.sh` runs the main sequence on a fresh table. You can also run each script on its own:

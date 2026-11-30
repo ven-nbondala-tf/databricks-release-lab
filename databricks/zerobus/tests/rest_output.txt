@@ -1,7 +1,7 @@
 token request: 200
-one record             HTTP 200  351 ms  '{}'
-batch of 10 records    HTTP 200  400 ms  '{}'
+one record             HTTP 200  438 ms  '{}'
+batch of 10 records    HTTP 200  401 ms  '{}'
 3 records, jsonl       HTTP 200  400 ms  '{}'
 wrong content type     HTTP 415  '{"error_code":"INVALID_PARAMETER_VALUE","message":"UNSUPPORTED_MEDIA_TYPE: This endpoint accepts application/json, application/jsonl"}'
 bad token              HTTP 401  '{"X-Databricks-Reason-Phrase":"Malformed token"}'
-rows queryable: 14 of 14, 2.2 s after the last request
+rows queryable: 14 of 14, 2.5 s after the last request

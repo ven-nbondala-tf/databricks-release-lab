@@ -113,7 +113,12 @@ stream = sdk.create_stream(os.environ["ZEROBUS_CLIENT_ID"],
                            TableProperties(TABLE))
 ```
 
-Create the secret without a scope restriction for this to work. In our test, the Python SDK requested the `all-apis` scope when it signed in, so a secret scoped only to `zerobus` was refused with `access_denied` and "Scopes 'all-apis' are not assigned to the client". Scope rules for tokens and secrets are covered in [Databricks Token Scopes Explained: Least-Privilege Access](https://github.com/ven-nbondala-tf/databricks-release-lab/tree/main/databricks/token-scopes). Because the secret is not scope limited, keep it short-lived and give the service principal only the grants from Step 2.
+The SDK needs a secret without a narrower scope, so create the secret without one. In our test, the Python SDK requested the `all-apis` scope when it signed in, so a secret scoped only to `zerobus` was refused with `access_denied` and "Scopes 'all-apis' are not assigned to the client". Scope rules for tokens and secrets are covered in [Databricks Token Scopes Explained: Least-Privilege Access](https://medium.com/@nagarajubru/databricks-token-scopes-explained-least-privilege-access-e4630677d4d6). Unity Catalog grants still limit what the service principal can touch, so an unscoped secret does not give it access to anything beyond its grants. Use this pattern:
+
+- Create a dedicated service principal for the producer, and grant it only USE CATALOG, USE SCHEMA, and MODIFY and SELECT on the target table.
+- Give the secret a short lifetime.
+- Store the secret in a secret manager, and load it into the environment when the producer starts.
+- Rotate the secret before it expires, and delete the old one.
 
 Now send the events. Each call returns an offset at once. `wait_for_offset` returns when everything up to that offset is durable, and `close` flushes and ends the stream.
 
@@ -173,12 +178,12 @@ This example sends the same 1,000 order events three ways and records how long e
 
 | Format | Send to acknowledgment | Acknowledgment to queryable | Payload for 1,000 events |
 |---|---|---|---|
-| JSON over gRPC | 0.50 s (0.35 to 0.64) | 2.4 s (2.2 to 3.4) | 178,450 bytes |
-| Protobuf over gRPC | 0.35 s (0.19 to 0.56) | 3.3 s (2.2 to 3.5) | 72,000 bytes |
+| JSON over gRPC | 0.40 s (0.33 to 0.49) | 3.0 s (1.0 to 3.6) | 178,450 bytes |
+| Protobuf over gRPC | 0.31 s (0.19 to 0.37) | 3.4 s (2.3 to 3.4) | 72,000 bytes |
 
 The sends themselves return in a few milliseconds, because the SDK does not wait per record. The wait happens once, at the acknowledgment. The queryable times are bounded by the method: the script polls a serverless warehouse every 0.5 seconds, so they cannot be shorter than that step. Both formats reach the table within a few seconds. Protobuf sends about 40 percent of the bytes.
 
-REST accepted a single record, a batch of 10 and a JSONL body with HTTP 200 in 350 to 400 ms per request, and the rows were queryable about two seconds later.
+REST accepted a single record, a batch of 10 and a JSONL body with HTTP 200 in 400 to 440 ms per request, and the rows were queryable about two and a half seconds later.
 
 The full example, including setup and cleanup, is in the [zerobus folder](https://github.com/ven-nbondala-tf/databricks-release-lab/tree/main/databricks/zerobus) of the repository.
 

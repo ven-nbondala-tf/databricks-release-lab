@@ -12,5 +12,5 @@ event_time as an ISO string                    NonRetriableException: Invalid ar
 missing event_id (NOT NULL)                    NonRetriableException: Invalid argument: The record is missing a value for the required field "event_id", which must contain a value according to the schema. Error Code: 4045, Error State: 0..
 unknown column                                 NonRetriableException: Invalid argument: Record decoder/encoder error: unrecognized field name 'loyalty_tier' at line 1 column 197. Error Code: 4044, Error State: 3..
 column name with different case                NonRetriableException: Invalid argument: Record decoder/encoder error: unrecognized field name 'ORDER_ID' at line 1 column 189. Error Code: 4044, Error State: 3..
-rows with the schema- prefix in the table: 12
+rows with the schema- prefix in the table: 12 (5 + 5 in the old shape, plus 2 accepted with the new column)
 [['schema-00000', None], ['schema-00001', None], ['schema-00002', None], ['schema-00003', None], ['schema-00004', None], ['schema-00005', None], ['schema-00006', None], ['schema-00007', None], ['schema-00008', None], ['schema-00009', None], ['schema-00011', 'SPRING5'], ['schema-00012', None]]

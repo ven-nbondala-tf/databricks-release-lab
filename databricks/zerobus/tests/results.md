@@ -8,33 +8,31 @@ SDK: `databricks-zerobus-ingest-sdk` 1.11.0 (Python 3.9). Run on 2026-11-30 (UTC
 - Endpoint form on AWS: `https://<workspace-id>.zerobus.<region>.cloud.databricks.com`. The Azure docs show `<workspace-id>.zerobus.<region>.azuredatabricks.net`.
 - One record into a new two-column managed table: ack after 139 ms, row queryable 7.8 s after the ack.
 
-## Scoped secret: the SDK's own OAuth request is refused
-A service principal secret created with scope `zerobus` is refused by the SDK's built-in token request:
-`access_denied`, "Scopes 'all-apis' are not assigned to the client <id>".
-The SDK asks for `all-apis`. Workaround used for every run: a custom `HeadersProvider` (see `zb_common.py`) that
-POSTs to `/oidc/v1/token` with `scope=zerobus`, `resource=api://databricks/workspaces/<workspace-id>/zerobusDirectWriteApi`
-and `authorization_details` (USE CATALOG, USE SCHEMA, SELECT and MODIFY), then sends the gRPC headers
-`authorization: Bearer <token>` and `x-databricks-zerobus-table-name: <table>`. The header names are not in the docs; they were read from the SDK binary.
-Evidence: `probe_scoped_secret_output.txt`.
+## Scoped secret: refused by the SDK's sign-in
+The Python SDK requested the `all-apis` scope when it signed in. A secret scoped only to `zerobus` was refused with
+`access_denied`, "Scopes 'all-apis' are not assigned to the client <id>". `create_stream` in SDK 1.11.0 (the latest release)
+has no scope option. All runs below use a secret without a scope restriction and the SDK's own `create_stream`.
+Evidence: `probe_scoped_secret_output.txt` (`python tests/probe.py zerobus` reproduces it).
 
 ## Timings (1,000 order events, one stream)
+Clean run:
 | Format | Send returns | Send to ack | Ack to queryable | Payload |
 |---|---|---|---|---|
-| JSON (clean run) | 6 ms | 0.345 s | 6.1 s | 178,450 B |
-| Protobuf (clean run) | 1 ms | 0.408 s | 2.3 s | 72,000 B |
+| JSON | 5 ms | 0.336 s | 7.4 s | 178,450 B |
+| Protobuf | 3 ms | 0.298 s | 5.8 s | 72,000 B |
 
 Five runs each (`timings_output.txt`):
 | Format | Send to ack, median (min to max) | Ack to queryable, median (min to max) |
 |---|---|---|
-| JSON | 0.50 s (0.35 to 0.64) | 2.40 s (2.20 to 3.40) |
-| Protobuf | 0.35 s (0.19 to 0.56) | 3.30 s (2.20 to 3.50) |
+| JSON | 0.40 s (0.33 to 0.49) | 3.0 s (1.0 to 3.6) |
+| Protobuf | 0.31 s (0.19 to 0.37) | 3.4 s (2.3 to 3.4) |
 
-Queryable times are measured by polling a serverless warehouse every 0.5 s, so 2.2 s is close to the floor of this method.
-The first clean run (6.1 s) was the slowest; the repeated runs are the better guide. JSON and protobuf are not different in a meaningful way on latency here; protobuf payload is about 40 percent of the JSON size.
+Queryable times are measured by polling a serverless warehouse every 0.5 s. The clean runs were slower (7.4 s and 5.8 s) than the repeated runs; the five run ranges are the better guide.
+A rerun after the sign-in change gave the same range as the first round (JSON ack median 0.50 s, queryable 2.4 s; protobuf 0.35 s and 3.3 s).
 
 ## REST
-- Token request 200. One record 351 ms, batch of 10 records 400 ms, 3 records as `application/jsonl` 400 ms. All HTTP 200, body `{}`.
-- 14 of 14 rows queryable 2.2 s after the last request.
+- Token request 200. One record 438 ms, batch of 10 records 401 ms, 3 records as `application/jsonl` 400 ms. All HTTP 200, body `{}`.
+- 14 of 14 rows queryable 2.5 s after the last request.
 - Wrong content type: HTTP 415 `{"error_code":"INVALID_PARAMETER_VALUE","message":"UNSUPPORTED_MEDIA_TYPE: This endpoint accepts application/json, application/jsonl"}`
 - Bad token: HTTP 401 `{"X-Databricks-Reason-Phrase":"Malformed token"}`
 
@@ -51,14 +49,13 @@ The first clean run (6.1 s) was the slowest; the repeated runs are the better gu
 The same 100 events sent twice: 200 rows, 100 distinct event_id. A view with `ROW_NUMBER()` and a materialized view with `GROUP BY event_id` both return 100 rows.
 
 ## Usage and billing
-- `system.lakeflow.zerobus_ingest` (Beta system table): 42 commits, 14,264 records, 2,045,649 bytes for `order_events`; 1 commit, 1 record, 44 bytes for `probe_events`.
+- `system.lakeflow.zerobus_ingest` (Beta system table, after the rerun): 68 commits, 26,497 records, 3,808,331 bytes for `order_events`; 1 commit, 1 record, 44 bytes for `probe_events`.
 - `system.lakeflow.zerobus_stream`: GRPC/JSON 31 streams, GRPC/PROTOBUF 7, HTTP/JSON 2, plus 40 rows with no protocol.
 - `system.billing.usage` with `billing_origin_product = 'LAKEFLOW_CONNECT'`: no rows at the time of writing (docs: usually within 12 hours). The real `sku_name` and `usage_metadata` could not be recorded, and there is no billing screenshot. The article describes billing from the docs only.
 
 ## Differences from the docs
-- AWS endpoint form instead of the Azure one.
 - Zerobus Ingest works on Free Edition.
-- SDK token request uses `all-apis`, so a `zerobus`-scoped secret needs a custom headers provider.
+- The SDK's sign-in requests `all-apis`, so a `zerobus` scoped secret is refused and the SDK needs a secret without a narrower scope.
 - Error code 4044 is a record decode error here, not only a column-name collision.
 - JSON timestamps must be epoch microseconds.
 - An open stream does not accept a column added after it was opened.
@@ -68,5 +65,5 @@ Avro, Arrow, MQTT, Kafka-compatible endpoint and OpenTelemetry were not run. The
 
 ## Cleanup
 - Per-run secrets were deleted when each script exited.
-- `cleanup.py` deleted the service principal and `.sp.json` (HTTP 204).
+- `cleanup.py` deleted the service principal and `.sp.json` (HTTP 204), after the rerun too.
 - Kept until you ask: table `order_events`, view `order_events_deduped`, materialized view `order_events_dedup`, table `probe_events`.
