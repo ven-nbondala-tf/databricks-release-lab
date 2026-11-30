@@ -1,0 +1,1 @@
+{"format": "json", "records": 1000, "send_seconds": 0.005, "send_to_ack_seconds": 0.336, "ack_to_queryable_seconds": 7.4, "rows_seen": 1000, "records_per_second": 2980}

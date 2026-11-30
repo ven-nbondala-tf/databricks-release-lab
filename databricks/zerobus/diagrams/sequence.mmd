@@ -1,0 +1,21 @@
+---
+config:
+  look: handDrawn
+  theme: neutral
+---
+sequenceDiagram
+    participant P as Producer
+    participant S as Zerobus stream
+    participant D as Durable storage
+    participant T as Delta table
+    P->>S: open stream for one table (OAuth token)
+    loop each record or batch
+        P->>S: send record (offset 1, 2, 3)
+        S->>S: validate against the table schema
+        S->>D: write the record
+        D-->>S: stored
+        S-->>P: acknowledgment (offset is durable)
+    end
+    Note over P,S: Acknowledged means durable, not yet queryable
+    S-)T: materialize into the table, typically within seconds
+    P->>S: close stream (flushes pending records)

@@ -1,0 +1,7 @@
+attempt 1: 100 records acknowledged  (the producer retries because it never saw the first acknowledgment)
+attempt 2: 100 records acknowledged
+rows in the table / distinct event ids: [['200', '100']]
+create view: SUCCEEDED 
+create materialized view: SUCCEEDED 
+view: rows / distinct event ids = [['100', '100']] 
+materialized view: rows / distinct event ids = [['100', '100']] 

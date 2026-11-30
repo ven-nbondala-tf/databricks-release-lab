@@ -1,0 +1,13 @@
+columns: [('event_id', 'string', 'required'), ('order_id', 'string', 'nullable'), ('customer_id', 'string', 'nullable'), ('event_type', 'string', 'nullable'), ('amount', 'double', 'nullable'), ('currency', 'string', 'nullable'), ('event_time', 'timestamp', 'nullable')]
+syntax = "proto2";
+
+message OrderEvent {
+	required string event_id = 1;
+	optional string order_id = 2;
+	optional string customer_id = 3;
+	optional string event_type = 4;
+	optional double amount = 5;
+	optional string currency = 6;
+	optional int64 event_time = 7;
+}
+

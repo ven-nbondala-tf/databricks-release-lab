@@ -1,0 +1,7 @@
+endpoint: https://<workspace-id>.zerobus.us-east-2.cloud.databricks.com
+SUCCEEDED  CREATE SCHEMA IF NOT EXISTS <catalog>.zerobus_demo
+SUCCEEDED  DROP TABLE IF EXISTS <catalog>.zerobus_demo.probe_events
+SUCCEEDED  CREATE TABLE <catalog>.zerobus_demo.probe_events (event_id STRING, note STRING)
+secret scopes: ['zerobus']
+record acknowledged after 139 ms
+row queryable 7.8 s after the acknowledgment: [['probe-1', 'hello']]
