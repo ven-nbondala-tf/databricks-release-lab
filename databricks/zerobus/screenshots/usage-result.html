@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;padding:28px;background:#F7F5F0;font-family:Inter,Helvetica,Arial,sans-serif;color:#1E2329;width:1040px}
+pre{background:#1E2329;color:#E8E6E1;border-radius:10px;padding:18px 22px;font:15px/1.5 ui-monospace,Menlo,monospace;margin:0 0 18px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #D9D5CC;border-radius:10px;font-size:16px}
+th{background:#ECE9E2;text-align:left;padding:10px 14px;font-weight:700}td{padding:10px 14px;border-top:1px solid #E5E2DA;font-family:ui-monospace,Menlo,monospace}
+</style></head><body>
+<pre>SELECT usage_date,
+       product_features.lakeflow_connect.zerobus_request_type AS request_type,
+       usage_unit, usage_type,
+       ROUND(SUM(usage_quantity), 6) AS dbus,
+       COUNT(DISTINCT usage_metadata.table_id) AS tables
+FROM system.billing.usage
+WHERE billing_origin_product = 'LAKEFLOW_CONNECT'
+  AND usage_date &gt;= date_sub(current_date(), 7)
+GROUP BY ALL ORDER BY request_type</pre>
+<table><tr><th>usage_date</th><th>request_type</th><th>usage_unit</th><th>usage_type</th><th>dbus</th><th>tables</th></tr>
+<tr><td>2026-11-30</td><td>GRPC</td><td>DBU</td><td>PROCESSED_GB</td><td>0.000511</td><td>4</td></tr>
+<tr><td>2026-11-30</td><td>HTTP</td><td>DBU</td><td>PROCESSED_GB</td><td>0.000001</td><td>3</td></tr></table>
+</body></html>

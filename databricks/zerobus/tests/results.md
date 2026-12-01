@@ -57,7 +57,10 @@ The same 100 events sent twice: 200 rows, 100 distinct event_id. A view and a ma
 ## Usage and billing
 - `system.lakeflow.zerobus_ingest` (Beta system table, after the rerun): 68 commits, 26,497 records, 3,808,331 bytes for `order_events`; 1 commit, 1 record, 44 bytes for `probe_events`.
 - `system.lakeflow.zerobus_stream`: GRPC/JSON 31 streams, GRPC/PROTOBUF 7, HTTP/JSON 2, plus 40 rows with no protocol.
-- `system.billing.usage` with `billing_origin_product = 'LAKEFLOW_CONNECT'`: no rows at the time of writing (docs: usually within 12 hours). The real `sku_name` and `usage_metadata` could not be recorded, and there is no billing screenshot. The article describes billing from the docs only.
+- `system.billing.usage` with `billing_origin_product = 'LAKEFLOW_CONNECT'` (rows arrived on 2026-11-30, the day after the runs): `usage_unit` DBU, `usage_type` PROCESSED_GB, `record_type` ORIGINAL, `product_features.lakeflow_connect.zerobus_request_type` GRPC or HTTP, `usage_metadata` = `{"table_id": ...}` only, one row per table and request type.
+  `sku_name` on this workspace: `PREMIUM_JOBS_SERVERLESS_COMPUTE_US_EAST_OHIO` (a serverless jobs compute SKU, region specific, so the article does not quote it).
+  Totals for the day: GRPC 0.000511 DBU over 4 tables, HTTP 0.000001 DBU over 3 tables, for about 26,700 records and 3.8 MB committed (see `usage_output.txt`). Usage is tiny for this volume.
+  Screenshot: `screenshots/05-usage.png` is a rendering of the aggregated query result with table IDs left out (not a SQL editor capture).
 
 ## Differences from the docs
 - Zerobus Ingest works on Free Edition.
@@ -67,7 +70,7 @@ The same 100 events sent twice: 200 rows, 100 distinct event_id. A view and a ma
 - An open stream does not accept a column added after it was opened.
 
 ## Not done
-Avro, Arrow, MQTT, Kafka-compatible endpoint and OpenTelemetry were not run. The OTLP status differs between two docs pages (GA on the release-stages page, Beta in one snippet); the article does not state it. No History tab screenshot (Catalog Explorer opened Lineage instead). No usage billing screenshot (no rows yet).
+Avro, Arrow, MQTT, Kafka-compatible endpoint and OpenTelemetry were not run. The OTLP status differs between two docs pages (GA on the release-stages page, Beta in one snippet); the article does not state it. No History tab screenshot (Catalog Explorer opened Lineage instead). 
 
 ## Cleanup
 - Per-run secrets were deleted when each script exited.
