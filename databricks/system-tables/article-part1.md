@@ -261,7 +261,7 @@ A short routine that uses these tables is a good model for your own. Each Monday
 
 ## Every system table at a glance
 
-Every table in the documentation index is listed here, grouped by schema, with what it records and its status. "No status label" means the documentation gives no release status for that table. A table marked "Needs" requires a preview, a feature or your account team before it holds data. Whether a table exists in your account depends on which features you use, so run `SHOW TABLES IN system.<schema>` to see yours. `system.billing.account_prices` is not in the documentation index, and it appeared in the test account.
+Use this as a reference: find the schema, then the table. Every table in the documentation index is listed here, grouped by schema, with what it records and its status. "No status label" means the documentation gives no release status for that table. A table marked "Needs" requires a preview, a feature or your account team before it holds data. Whether a table exists in your account depends on which features you use, so run `SHOW TABLES IN system.<schema>` to see yours. `system.billing.account_prices` is not in the documentation index, and it appeared in the test account.
 
 **billing**
 
