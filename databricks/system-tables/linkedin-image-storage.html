@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}html,body{width:1200px;height:1200px}
+body{font-family:'Inter',Helvetica,Arial,sans-serif;color:#1E2329;background-color:#F7F5F0;background-image:linear-gradient(#ECE9E2 1px,transparent 1px),linear-gradient(90deg,#ECE9E2 1px,transparent 1px);background-size:40px 40px;position:relative;overflow:hidden}
+.wrap{position:absolute;left:80px;right:80px;top:80px;bottom:70px}
+.pill{display:inline-flex;background:#5B4BC4;color:#fff;border-radius:40px;padding:12px 28px;font-size:26px;font-weight:600}
+h1{margin-top:34px;font-weight:700;font-size:84px;line-height:1.04;letter-spacing:-2.2px;max-width:1000px}
+.code{margin-top:26px;display:inline-block;background:#1E2329;color:#E8E6E1;border-radius:12px;padding:14px 24px;font:500 28px ui-monospace,Menlo,monospace}
+.lede{margin-top:20px;font-size:32px;line-height:1.38;color:#626872;max-width:960px}
+.card{position:absolute;left:0;top:500px;width:1040px;height:470px;background:#fff;border:4px solid #5B4BC4;border-radius:22px;padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.box{background:#F7F5F0;border:3px solid #E1DDEC;border-radius:16px;padding:14px 20px;display:flex;flex-direction:column;justify-content:center;font-size:34px;font-weight:700}
+.box small{font-size:24px;font-weight:500;color:#626872;margin-top:4px}
+.foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:26px}.foot .l{color:#626872}.foot .r{color:#E0663A;font-weight:700}
+</style></head><body><div class="wrap">
+<div class="pill">Generally available, November 25, 2026</div>
+<h1>Which tables use your storage?</h1>
+<div class="code">system.storage.table_metrics_history</div>
+<p class="lede">The daily size of every managed table, in SQL.</p>
+<div class="card">
+<div class="box">Biggest tables<small>Ranked by active bytes</small></div>
+<div class="box">Growth<small>Change over time</small></div>
+<div class="box">13 months<small>Of daily history</small></div>
+<div class="box">Joins to lineage<small>Size next to what reads it</small></div>
+</div>
+<div class="foot"><span class="l"></span><span class="r">Databricks Release Lab</span></div></div></body></html>
