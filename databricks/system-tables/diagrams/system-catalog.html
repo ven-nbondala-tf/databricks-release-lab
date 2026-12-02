@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><title>system-catalog</title>
+<style>body{margin:0;padding:30px;background:#F7F5F0}</style></head><body>
+<pre class="mermaid">
+---
+config:
+  look: handDrawn
+  theme: neutral
+---
+flowchart LR
+    S["system catalog"]
+    S --> A["billing<br/>what it costs"]
+    S --> B["access<br/>who did what, what reads what"]
+    S --> C["query<br/>how queries ran"]
+    S --> D["lakeflow<br/>jobs, pipelines, Zerobus"]
+    S --> E["compute<br/>warehouses and clusters"]
+    S --> F["storage<br/>table size, optimization"]
+    S --> G["serving, ai_gateway, mlflow, sharing<br/>models, AI and sharing"]
+</pre>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:true});
+</script></body></html>

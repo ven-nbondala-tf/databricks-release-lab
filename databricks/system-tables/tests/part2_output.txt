@@ -1,0 +1,58 @@
+01-largest-tables: SUCCEEDED 
+table | table_type | active_mb | active_files
+<catalog>.cost_demo.orders_by_customer | MANAGED_TABLE | 0.42 | 1
+<catalog>.ops.incident_reports | MANAGED_TABLE | 0.15 | 12
+<catalog>.dash_demo.sales | MANAGED_TABLE | 0.04 | 21
+<catalog>.advisor_synthetic.advisor_candidates | MANAGED_TABLE | 0.03 | 4
+<catalog>.advisor.advisor_candidates | MANAGED_TABLE | 0.03 | 4
+<catalog>.zerobus_demo.order_events | MANAGED_TABLE | 0.02 | 1
+<catalog>.jct_demo.bronze_orders | MANAGED_TABLE | 0.02 | 8
+<catalog>.forecast_demo.sales_daily | MANAGED_TABLE | 0.02 | 8
+<catalog>.advisor.advisor_untagged | MANAGED_TABLE | 0.02 | 4
+<catalog>.advisor_synthetic.advisor_compare | MANAGED_TABLE | 0.02 | 4
+
+02-growth-30-days: SUCCEEDED 
+table | first_seen | then_mb | now_mb | growth_mb
+<catalog>.jct_demo.bronze_customers | 2026-11-09 | 0.01 | 0.02 | 0.0
+<catalog>.ops.incident_reports | 2026-11-12 | 0.15 | 0.15 | 0.0
+<catalog>.advisor.advisor_untagged | 2026-11-28 | 0.02 | 0.02 | 0.0
+<catalog>.cost_demo.orders_by_customer | 2026-11-24 | 0.42 | 0.42 | 0.0
+<catalog>.failure_demo.customers | 2026-11-12 | 0.0 | 0.0 | 0.0
+<catalog>.forecast_demo.returns_daily | 2026-11-22 | 0.01 | 0.01 | 0.0
+<catalog>.forecast_demo.sales_daily | 2026-11-22 | 0.02 | 0.02 | 0.0
+<catalog>.forecast_demo.fc_t5_v2_promo_past | 2026-11-22 | 0.0 | 0.0 | 0.0
+<catalog>.forecast_demo.fc_t3_v2_holidays | 2026-11-22 | 0.0 | 0.0 | 0.0
+workspace.default.raw_orders | 2026-11-04 | 0.0 | 0.0 | 0.0
+
+03-storage-by-catalog-schema: SUCCEEDED 
+catalog_name | schema_name | tables | active_mb
+<catalog> | cost_demo | 1 | 0.42
+<catalog> | ops | 1 | 0.15
+<catalog> | advisor | 3 | 0.07
+<catalog> | advisor_synthetic | 3 | 0.07
+<catalog> | forecast_demo | 12 | 0.06
+<catalog> | jct_demo | 4 | 0.05
+<catalog> | dash_demo | 1 | 0.04
+<catalog> | mvst_demo | 5 | 0.02
+<catalog> | zerobus_demo | 2 | 0.02
+<catalog> | tags_demo | 3 | 0.0
+
+04-storage-by-team-tag: SUCCEEDED 
+team | tables | active_mb
+untagged | 40 | 0.92
+
+05-cleanup-candidates: SUCCEEDED 
+table | table_owner | active_mb | last_read
+<catalog>.cost_demo.orders_by_customer | <email> | 0.42 | 
+workspace.default.spend_by_customer | <email> | 0.0 | 
+<catalog>.tags_demo.orders_derived | <email> | 0.0 | 
+<catalog>.tags_demo.customers | <email> | 0.0 | 
+
+06-vacuumable-and-time-travel: SUCCEEDED 
+table | active_mb | vacuumable_mb | time_travel_mb | total_mb
+<catalog>.cost_demo.orders_by_customer | 0.42 |  |  | 
+<catalog>.ops.incident_reports | 0.15 |  |  | 
+<catalog>.dash_demo.sales | 0.04 |  |  | 
+<catalog>.advisor_synthetic.advisor_candidates | 0.03 |  |  | 
+<catalog>.advisor.advisor_candidates | 0.03 |  |  | 
+

@@ -1,0 +1,12 @@
+03-storage-by-catalog-schema: SUCCEEDED 
+catalog_name | schema_name | tables | active_mb
+<catalog> | cost_demo | 1 | 0.42
+<catalog> | ops | 1 | 0.15
+<catalog> | advisor | 3 | 0.07
+<catalog> | advisor_synthetic | 3 | 0.07
+<catalog> | forecast_demo | 12 | 0.06
+<catalog> | jct_demo | 4 | 0.05
+<catalog> | dash_demo | 1 | 0.04
+<catalog> | mvst_demo | 5 | 0.02
+<catalog> | zerobus_demo | 2 | 0.02
+<catalog> | tags_demo | 3 | 0.0

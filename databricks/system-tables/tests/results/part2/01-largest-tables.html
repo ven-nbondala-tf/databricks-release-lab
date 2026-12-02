@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;padding:28px;background:#F7F5F0;font-family:Inter,Helvetica,Arial,sans-serif;color:#1E2329;width:1120px}
+pre{background:#1E2329;color:#E8E6E1;border-radius:10px;padding:16px 20px;font:14px/1.45 ui-monospace,Menlo,monospace;margin:0 0 16px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #D9D5CC;font-size:14px}
+th{background:#ECE9E2;text-align:left;padding:8px 12px}td{padding:8px 12px;border-top:1px solid #E5E2DA;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+</style></head><body><pre>-- The 10 largest tables in the latest daily snapshot (active bytes: the data a query reads today).
+SELECT CONCAT_WS(&#x27;.&#x27;, catalog_name, schema_name, table_name) AS table, table_type,
+       ROUND(active_bytes / 1e6, 2) AS active_mb, active_files
+FROM system.storage.table_metrics_history
+WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM system.storage.table_metrics_history)
+  AND table_dropped_time IS NULL
+ORDER BY active_bytes DESC
+LIMIT 10;</pre><table><tr><th>table</th><th>table_type</th><th>active_mb</th><th>active_files</th></tr><tr><td><catalog>.cost_demo.orders_by_customer</td><td>MANAGED_TABLE</td><td>0.42</td><td>1</td></tr><tr><td><catalog>.ops.incident_reports</td><td>MANAGED_TABLE</td><td>0.15</td><td>12</td></tr><tr><td><catalog>.dash_demo.sales</td><td>MANAGED_TABLE</td><td>0.04</td><td>21</td></tr><tr><td><catalog>.advisor_synthetic.advisor_candidates</td><td>MANAGED_TABLE</td><td>0.03</td><td>4</td></tr><tr><td><catalog>.advisor.advisor_candidates</td><td>MANAGED_TABLE</td><td>0.03</td><td>4</td></tr><tr><td><catalog>.zerobus_demo.order_events</td><td>MANAGED_TABLE</td><td>0.02</td><td>1</td></tr><tr><td><catalog>.jct_demo.bronze_orders</td><td>MANAGED_TABLE</td><td>0.02</td><td>8</td></tr><tr><td><catalog>.forecast_demo.sales_daily</td><td>MANAGED_TABLE</td><td>0.02</td><td>8</td></tr><tr><td><catalog>.advisor.advisor_untagged</td><td>MANAGED_TABLE</td><td>0.02</td><td>4</td></tr><tr><td><catalog>.advisor_synthetic.advisor_compare</td><td>MANAGED_TABLE</td><td>0.02</td><td>4</td></tr></table></body></html>

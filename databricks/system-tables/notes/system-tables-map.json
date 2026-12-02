@@ -1,0 +1,524 @@
+[
+ {
+  "path": "system.access.assistant_events",
+  "records": "User messages sent to Genie Code (user-submitted only since May 7, 2026)",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 223,
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.access.audit",
+  "records": "Audit events from workspaces in the region",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 95410,
+  "join_keys": "workspace_id = system.access.workspaces_latest.workspace_id"
+ },
+ {
+  "path": "system.access.clean_room_events",
+  "records": "Clean room actions",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "central_clean_room_id = system.billing.usage.usage_metadata.central_clean_room_id"
+ },
+ {
+  "path": "system.access.column_lineage",
+  "records": "One record per read or write on a UC column (no record when there is no source)",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 6806,
+  "join_keys": "statement_id = system.query.history.statement_id | statement_id = system.access.table_lineage.statement_id | source_table_catalog, source_table_schema, source_table_name = system.storage.table_metrics_history.catalog_name, schema_name, table_name (same with target_table_*) | entity_metadata.job_info.job_id = system.lakeflow.jobs.job_id"
+ },
+ {
+  "path": "system.access.inbound_network",
+  "records": "Inbound access denied by an ingress policy",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.access.outbound_network",
+  "records": "Outbound internet access denied",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.access.table_lineage",
+  "records": "One record per read or write on a UC table or path",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 1415,
+  "join_keys": "statement_id = system.query.history.statement_id | statement_id = system.access.column_lineage.statement_id | source_table_catalog, source_table_schema, source_table_name = system.storage.table_metrics_history.catalog_name, schema_name, table_name (same with target_table_*) | entity_metadata.job_info.job_id = system.lakeflow.jobs.job_id | entity_metadata.job_info.job_run_id = system.lakeflow.job_run_timeline.run_id | entity_metadata.dlt_pipeline_info.dlt_pipeline_id = system.lakeflow.pipelines.pipeline_id | entity_metadata.dlt_pipeline_info.dlt_update_id = system.lakeflow.pipeline_update_timeline.update_id | entity_metadata.alert_id = system.alert.alerts.alert_id"
+ },
+ {
+  "path": "system.access.workspaces_latest",
+  "records": "Slow-changing metadata of all workspaces in the account",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 1,
+  "join_keys": "workspace_id = workspace_id on every workspace-scoped system table"
+ },
+ {
+  "path": "system.ai_gateway.external_model_spend",
+  "records": "Estimated USD spend for external models, hourly",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.ai_gateway.usage",
+  "records": "Unity Gateway requests: tokens, latency, routing",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "endpoint_name = system.serving.served_entities.endpoint_name"
+ },
+ {
+  "path": "system.alert.alert_evaluation_history",
+  "records": "One row per alert evaluation",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "alert_id = system.alert.alerts.alert_id | job_id = system.lakeflow.jobs.job_id"
+ },
+ {
+  "path": "system.alert.alerts",
+  "records": "SCD of alert configuration",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "alert_id = system.alert.alert_evaluation_history.alert_id | alert_id = system.billing.attributed_cost.usage_metadata.alert_id"
+ },
+ {
+  "path": "system.billing.account_prices",
+  "records": "Not in the docs index (no description found)",
+  "status": "Not listed",
+  "in_docs_index": "no",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "sku_name = system.billing.list_prices.sku_name | sku_name = system.billing.usage.sku_name"
+ },
+ {
+  "path": "system.billing.attributed_cost",
+  "records": "Estimated share of SQL warehouse usage per query",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "sku_name = system.billing.usage.sku_name | usage_metadata.statement_id = system.query.history.statement_id | usage_metadata.warehouse_id = system.compute.warehouses.warehouse_id | usage_metadata.job_id = system.lakeflow.jobs.job_id | usage_metadata.job_run_id = system.lakeflow.job_run_timeline.run_id | usage_metadata.pipeline_id = system.lakeflow.pipelines.pipeline_id | usage_metadata.update_id = system.lakeflow.pipeline_update_timeline.update_id | usage_metadata.alert_id = system.alert.alerts.alert_id"
+ },
+ {
+  "path": "system.billing.list_prices",
+  "records": "Historical log of SKU prices, a row per price change",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 892,
+  "join_keys": "sku_name = system.billing.usage.sku_name | sku_name = system.billing.account_prices.sku_name | sku_name = system.billing.attributed_cost.sku_name"
+ },
+ {
+  "path": "system.billing.usage",
+  "records": "All billable usage in the account",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 2663,
+  "join_keys": "sku_name = system.billing.list_prices.sku_name (also usage_unit = usage_unit, and usage_start_time within price_start_time and price_end_time) | sku_name = system.billing.account_prices.sku_name | sku_name = system.billing.attributed_cost.sku_name | usage_metadata.job_id = system.lakeflow.jobs.job_id | usage_metadata.job_run_id = system.lakeflow.job_run_timeline.run_id | usage_metadata.warehouse_id = system.compute.warehouses.warehouse_id | usage_metadata.cluster_id = system.compute.clusters.cluster_id | usage_metadata.instance_pool_id = system.compute.instance_pools.instance_pool_id | usage_metadata.dlt_pipeline_id = system.lakeflow.pipelines.pipeline_id | usage_metadata.dlt_update_id = system.lakeflow.pipeline_update_timeline.update_id | usage_metadata.endpoint_id = system.serving.served_entities.endpoint_id | usage_metadata.central_clean_room_id = system.access.clean_room_events.central_clean_room_id | workspace_id = system.access.workspaces_latest.workspace_id"
+ },
+ {
+  "path": "system.compute.clusters",
+  "records": "SCD history of compute configs (all-purpose, jobs, pipelines, pipeline maintenance)",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "cluster_id = system.compute.node_timeline.cluster_id | cluster_id = system.compute.instance_events.cluster_id | cluster_id = system.billing.usage.usage_metadata.cluster_id | cluster_id = system.lakeflow.pipeline_update_timeline.compute.cluster_id"
+ },
+ {
+  "path": "system.compute.instance_events",
+  "records": "State transitions of classic compute instances",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "instance_pool_id = system.compute.instance_pools.instance_pool_id | cluster_id = system.compute.clusters.cluster_id | instance_id = system.compute.node_timeline.instance_id | node_type = system.compute.node_types.node_type"
+ },
+ {
+  "path": "system.compute.instance_pools",
+  "records": "SCD history of instance pool configs",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "instance_pool_id = system.compute.instance_events.instance_pool_id | instance_pool_id = system.billing.usage.usage_metadata.instance_pool_id | node_type = system.compute.node_types.node_type"
+ },
+ {
+  "path": "system.compute.node_timeline",
+  "records": "Minute-level utilization per node (all-purpose and jobs compute)",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "cluster_id = system.compute.clusters.cluster_id | instance_id = system.compute.instance_events.instance_id | node_type = system.compute.node_types.node_type"
+ },
+ {
+  "path": "system.compute.node_types",
+  "records": "Currently available node types with hardware info",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 653,
+  "join_keys": "node_type = system.compute.node_timeline.node_type | node_type = system.compute.instance_events.node_type | node_type = system.compute.instance_pools.node_type"
+ },
+ {
+  "path": "system.compute.warehouse_events",
+  "records": "SQL warehouse start, stop, running, scale up and down",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 342,
+  "join_keys": "warehouse_id = system.compute.warehouses.warehouse_id | warehouse_id = system.query.history.compute.warehouse_id"
+ },
+ {
+  "path": "system.compute.warehouses",
+  "records": "SCD history of SQL warehouse configs",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 1,
+  "join_keys": "warehouse_id = system.compute.warehouse_events.warehouse_id | warehouse_id = system.query.history.compute.warehouse_id | warehouse_id = system.billing.usage.usage_metadata.warehouse_id"
+ },
+ {
+  "path": "system.data_classification.results",
+  "records": "Column-level detections of sensitive data classes",
+  "status": "Public Preview (index); page has no banner",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "catalog_name, schema_name, table_name = system.storage.table_metrics_history.catalog_name, schema_name, table_name"
+ },
+ {
+  "path": "system.data_quality_monitoring.table_results",
+  "records": "Freshness and completeness check results, incidents",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "table_id = system.storage.table_metrics_history.table_id | catalog_name, schema_name, table_name = system.storage.table_metrics_history.catalog_name, schema_name, table_name"
+ },
+ {
+  "path": "system.lakebase.active_session_history",
+  "records": "Sampled snapshots of active Postgres backend state, including what each session is running and waiting on.",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.lakebase.compute_counters",
+  "records": "Per-window compute and host counter deltas.",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.lakebase.compute_gauges",
+  "records": "Point-in-time compute capacity and health values.",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.lakebase.database_counters",
+  "records": "Per-window Postgres database counter deltas.",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.lakebase.database_gauges",
+  "records": "Point-in-time Postgres database values.",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.lakebase.ddl_history",
+  "records": "Captured top-level DDL and schema-change events.",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.lakebase.pg_stat_statements_counters",
+  "records": "Per-window execution statistics for normalized statements.",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.lakebase.plan_history",
+  "records": "Captured query executions and their plans.",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.lakebase.postgres_logs",
+  "records": "Structured Postgres log events.",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.lakebase.wait_event_counters",
+  "records": "Per-window counts and durations for Postgres wait events.",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.lakeflow.job_run_timeline",
+  "records": "Start and end times of job runs",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 217,
+  "join_keys": "job_id = system.lakeflow.jobs.job_id | run_id = system.lakeflow.job_task_run_timeline.job_run_id | run_id = system.billing.usage.usage_metadata.job_run_id | compute[].warehouse_id = system.compute.warehouses.warehouse_id | compute[].cluster_id = system.compute.clusters.cluster_id"
+ },
+ {
+  "path": "system.lakeflow.job_task_run_timeline",
+  "records": "Start and end times and compute for task runs",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 280,
+  "join_keys": "job_run_id = system.lakeflow.job_run_timeline.run_id | job_id, task_key = system.lakeflow.job_tasks.job_id, task_key | job_id = system.lakeflow.jobs.job_id"
+ },
+ {
+  "path": "system.lakeflow.job_tasks",
+  "records": "All job tasks (SCD2)",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 127,
+  "join_keys": "job_id, task_key = system.lakeflow.job_task_run_timeline.job_id, task_key | job_id = system.lakeflow.jobs.job_id"
+ },
+ {
+  "path": "system.lakeflow.jobs",
+  "records": "All jobs created in the account (SCD2)",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 72,
+  "join_keys": "job_id = system.lakeflow.job_tasks.job_id | job_id = system.lakeflow.job_run_timeline.job_id | job_id = system.lakeflow.job_task_run_timeline.job_id | job_id = system.billing.usage.usage_metadata.job_id | job_id = system.alert.alert_evaluation_history.job_id"
+ },
+ {
+  "path": "system.lakeflow.pipeline_update_timeline",
+  "records": "Start and end times and compute for pipeline updates",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 72,
+  "join_keys": "pipeline_id = system.lakeflow.pipelines.pipeline_id | update_id = system.lakeflow_pipeline_events_preview.pipeline_events.update_id | update_id = system.billing.usage.usage_metadata.dlt_update_id | compute.cluster_id = system.compute.clusters.cluster_id"
+ },
+ {
+  "path": "system.lakeflow.pipelines",
+  "records": "All pipelines created in the account",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 35,
+  "join_keys": "pipeline_id = system.lakeflow.pipeline_update_timeline.pipeline_id | pipeline_id = system.lakeflow_pipeline_events_preview.pipeline_events.pipeline_id | pipeline_id = system.billing.usage.usage_metadata.dlt_pipeline_id"
+ },
+ {
+  "path": "system.lakeflow.zerobus_ingest",
+  "records": "Records ingested with Zerobus Ingest",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 76,
+  "join_keys": "table_id = system.storage.table_metrics_history.table_id | table_id = system.storage.predictive_optimization_operations_history.table_id | table_id = system.lakeflow.zerobus_stream.table_id | stream_id = system.lakeflow.zerobus_stream.stream_id"
+ },
+ {
+  "path": "system.lakeflow.zerobus_stream",
+  "records": "Stream events from Zerobus Ingest",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 166,
+  "join_keys": "table_id = system.storage.table_metrics_history.table_id | table_id = system.lakeflow.zerobus_ingest.table_id | stream_id = system.lakeflow.zerobus_ingest.stream_id"
+ },
+ {
+  "path": "system.lakeflow_pipeline_events_preview.pipeline_events",
+  "records": "Pipeline event log entries (lifecycle, flow progress, data quality, errors). Page: moves to system.lakeflow.pipeline_events at GA",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "pipeline_id = system.lakeflow.pipelines.pipeline_id | update_id = system.lakeflow.pipeline_update_timeline.update_id"
+ },
+ {
+  "path": "system.marketplace.listing_access_events",
+  "records": "Consumer info for request-data and get-data events",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "listing_id = system.marketplace.listing_funnel_events.listing_id"
+ },
+ {
+  "path": "system.marketplace.listing_funnel_events",
+  "records": "Consumer impressions and funnel data",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "listing_id = system.marketplace.listing_access_events.listing_id"
+ },
+ {
+  "path": "system.mlflow.experiments_latest",
+  "records": "One row per experiment",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "experiment_id = system.mlflow.runs_latest.experiment_id | experiment_id = system.mlflow.run_metrics_history.experiment_id"
+ },
+ {
+  "path": "system.mlflow.run_metrics_history",
+  "records": "Time series of metrics logged on runs",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "run_id = system.mlflow.runs_latest.run_id | experiment_id = system.mlflow.experiments_latest.experiment_id"
+ },
+ {
+  "path": "system.mlflow.runs_latest",
+  "records": "One row per run, params, tags, aggregated metrics",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "experiment_id = system.mlflow.experiments_latest.experiment_id | run_id = system.mlflow.run_metrics_history.run_id"
+ },
+ {
+  "path": "system.query.history",
+  "records": "Queries on SQL warehouses, serverless notebooks and jobs (index text); page also names Lakeflow pipelines",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 2059,
+  "join_keys": "statement_id = system.access.table_lineage.statement_id | statement_id = system.access.column_lineage.statement_id | statement_id = system.billing.attributed_cost.usage_metadata.statement_id | compute.warehouse_id = system.compute.warehouses.warehouse_id | compute.warehouse_id = system.compute.warehouse_events.warehouse_id"
+ },
+ {
+  "path": "system.replication.states",
+  "records": "Replication status for managed disaster recovery (gated, apply via account team)",
+  "status": "none stated",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.serving.endpoint_usage",
+  "records": "Token counts per serving request; needs usage tracking enabled on the endpoint",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "served_entity_id = system.serving.served_entities.served_entity_id"
+ },
+ {
+  "path": "system.serving.served_entities",
+  "records": "SCD metadata for served entities per endpoint",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "served_entity_id = system.serving.endpoint_usage.served_entity_id | endpoint_name = system.ai_gateway.usage.endpoint_name | endpoint_id = system.billing.usage.usage_metadata.endpoint_id"
+ },
+ {
+  "path": "system.sharing.materialization_history",
+  "records": "Data materializations from view sharing, MVs, streaming tables via OpenSharing",
+  "status": "Index shows no label; page banner says Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "none documented"
+ },
+ {
+  "path": "system.storage.auto_upgrade_operations_history",
+  "records": "Feature enablement by automatic upgrades on UC managed tables",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 0,
+  "join_keys": "table_id = system.storage.table_metrics_history.table_id | table_id = system.storage.predictive_optimization_operations_history.table_id | operation_id = system.storage.predictive_optimization_operations_history.operation_id (same column name, check meaning before you join)"
+ },
+ {
+  "path": "system.storage.predictive_optimization_operations_history",
+  "records": "Operation history of predictive optimization",
+  "status": "Public Preview",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 110,
+  "join_keys": "table_id = system.storage.table_metrics_history.table_id | table_id = system.storage.auto_upgrade_operations_history.table_id | table_id = system.lakeflow.zerobus_ingest.table_id"
+ },
+ {
+  "path": "system.storage.table_metrics_history",
+  "records": "Daily storage size of UC managed tables, MVs, streaming tables",
+  "status": "Generally available per Nov 25, 2026 release note; index and page show no label",
+  "in_docs_index": "yes",
+  "exists_here": "yes",
+  "rows_here": 669,
+  "join_keys": "table_id = system.storage.predictive_optimization_operations_history.table_id | table_id = system.storage.auto_upgrade_operations_history.table_id | table_id = system.lakeflow.zerobus_ingest.table_id | table_id = system.data_quality_monitoring.table_results.table_id | catalog_name, schema_name, table_name = system.access.table_lineage.source_table_catalog, source_table_schema, source_table_name | catalog_name, schema_name, table_name = system.data_classification.results.catalog_name, schema_name, table_name"
+ },
+ {
+  "path": "system.tags.governed_tags",
+  "records": "Governed tag definitions in the account",
+  "status": "Beta",
+  "in_docs_index": "yes",
+  "exists_here": "no",
+  "rows_here": "",
+  "join_keys": "none documented"
+ }
+]

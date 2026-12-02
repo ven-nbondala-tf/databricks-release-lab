@@ -1,0 +1,5 @@
+active files, size before VACUUM: ('8', '7405147')
+files VACUUM DRY RUN would remove: (16, '')
+VACUUM: SUCCEEDED
+active files, size after VACUUM: ('8', '7405147')
+files VACUUM DRY RUN would remove now: (0, '')

@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;padding:28px;background:#F7F5F0;font-family:Inter,Helvetica,Arial,sans-serif;color:#1E2329;width:1120px}
+pre{background:#1E2329;color:#E8E6E1;border-radius:10px;padding:16px 20px;font:14px/1.45 ui-monospace,Menlo,monospace;margin:0 0 16px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #D9D5CC;font-size:14px}
+th{background:#ECE9E2;text-align:left;padding:8px 12px}td{padding:8px 12px;border-top:1px solid #E5E2DA;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+</style></head><body><pre>-- Warehouse start and stop events in the last 30 days.
+SELECT warehouse_id, event_type, COUNT(*) AS events, MAX(event_time) AS latest
+FROM system.compute.warehouse_events
+WHERE event_time &gt;= date_sub(current_date(), 30)
+GROUP BY warehouse_id, event_type
+ORDER BY warehouse_id, events DESC;</pre><table><tr><th>warehouse_id</th><th>event_type</th><th>events</th><th>latest</th></tr><tr><td>&lt;id&gt;</td><td>STARTING</td><td>59</td><td>2026-12-02T06:36:19.102Z</td></tr><tr><td>&lt;id&gt;</td><td>RUNNING</td><td>59</td><td>2026-12-02T06:36:20.511Z</td></tr><tr><td>&lt;id&gt;</td><td>STOPPING</td><td>58</td><td>2026-11-30T20:25:26.953Z</td></tr><tr><td>&lt;id&gt;</td><td>SCALED_UP</td><td>57</td><td>2026-12-02T06:36:20.482Z</td></tr><tr><td>&lt;id&gt;</td><td>STOPPED</td><td>56</td><td>2026-11-30T20:25:57.249Z</td></tr><tr><td>&lt;id&gt;</td><td>SCALED_DOWN</td><td>56</td><td>2026-11-30T20:25:57.076Z</td></tr></table></body></html>

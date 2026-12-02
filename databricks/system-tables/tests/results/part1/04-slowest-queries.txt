@@ -1,0 +1,12 @@
+04-slowest-queries: SUCCEEDED 
+start_time | executed_by | seconds | read_mb | statement
+2026-11-30T06:37:08.743Z | <email> | 48.9 | 0.0 | CREATE OR REPLACE MATERIALIZED VIEW <catalog>.zerobus_demo
+2026-11-30T04:55:59.822Z | <email> | 40.1 | 0.0 | CREATE OR REPLACE MATERIALIZED VIEW <catalog>.zerobus_demo
+2026-11-28T07:31:27.541Z | <email> | 34.9 | 0.5 | spark.sql(f"CREATE OR REPLACE TABLE {target} AS {select}", a
+2026-11-30T05:50:03.520Z | <email> | 34.4 | 0.0 | CREATE OR REPLACE MATERIALIZED VIEW <catalog>.zerobus_demo
+2026-11-27T18:53:13.204Z | <email> | 32.7 | 0.5 | spark.sql(f"CREATE OR REPLACE TABLE {target} AS SELECT *, CU
+2026-11-27T18:53:46.709Z | <email> | 21.9 | 0.5 | spark.sql(f"CREATE OR REPLACE TABLE {target} AS SELECT *, CU
+2026-11-28T07:56:52.893Z | <email> | 21.6 | 0.5 | spark.sql(f"CREATE OR REPLACE TABLE {target} AS {select}", a
+2026-11-28T07:58:07.318Z | <email> | 20.7 | 0.7 | spark.sql(f"CREATE OR REPLACE TABLE {target} AS {select}", a
+2026-11-28T07:32:40.186Z | <email> | 20.2 | 0.6 | spark.sql(f"CREATE OR REPLACE TABLE {target} AS {select}", a
+2026-11-28T07:32:02.542Z | <email> | 19.9 | 0.5 | spark.sql(f"INSERT INTO {target} {select}", args=used)
