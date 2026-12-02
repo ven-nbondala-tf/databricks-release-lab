@@ -11,9 +11,6 @@ Tags: Databricks, Data Engineering, System Tables, Unity Catalog, Observability
 
 Databricks system tables record what happens in your account: what it costs, who changed what, which queries were slow and which jobs failed. The catalog lists dozens of tables, and it is not always clear which one answers which question. This guide starts from the question and gives you the system table, its status and retention, and a query you can run today. The complete code for this guide is on GitHub: [databricks/system-tables](https://github.com/ven-nbondala-tf/databricks-release-lab/tree/main/databricks/system-tables).
 
-[VIDEO: add the YouTube link here]
-Caption: A short walkthrough of the questions and the system tables that answer them.
-
 [image: system-catalog.png | Caption: The system catalog, grouped by what each schema answers. | Alt: A diagram. The system catalog branches into billing for cost, access for who did what and what reads what, query for how queries ran, lakeflow for jobs, pipelines and Zerobus, compute for warehouses and clusters, storage for table size and optimization, and one group for serving, ai_gateway, mlflow and sharing.]
 
 ## What are Databricks system tables
@@ -40,7 +37,7 @@ Use another source when you need a live view. System tables are not real-time mo
 
 ## How to get access
 
-By default, users who are both account admin and metastore admin can read system tables. To let other people query them, grant three privileges on the `system` catalog and its schemas.
+The system tables reference says: "Users with both the account admin and metastore admin roles have access to system tables by default." To let other people query them, grant three privileges on the `system` catalog and its schemas.
 
 ```sql
 GRANT USE CATALOG ON CATALOG system TO `<group>`;
@@ -49,6 +46,8 @@ GRANT SELECT ON SCHEMA system.billing TO `<group>`;
 ```
 
 Repeat the last two lines for each schema you want to share, for example `access`, `compute`, `lakeflow` and `query`. Grant to a group, not to single users.
+
+Some table pages word the default differently. The MLflow and data quality monitoring pages say only account admins have access by default, and the Zerobus page says a metastore admin and a workspace admin ([system tables reference](https://learn.microsoft.com/en-us/azure/databricks/admin/system-tables/), [MLflow](https://learn.microsoft.com/en-us/azure/databricks/admin/system-tables/mlflow), [data quality monitoring](https://learn.microsoft.com/en-us/azure/databricks/admin/system-tables/data-quality-monitoring), [Zerobus](https://learn.microsoft.com/en-us/azure/databricks/admin/system-tables/zerobus-ingest)). Check the page of the table you grant.
 
 Two tables mask sensitive values for most people. In `system.query.history`, the query text is hidden unless you are an account admin or a member of `databricks_pii_access`. Some `request_params` in `system.access.audit` are masked in the same way.
 
@@ -67,7 +66,7 @@ Each row below is a question, the table that answers it, and the table's status 
 | When did my warehouses start and stop? | `system.compute.warehouse_events` | No label | 395 days |
 | What did predictive optimization do? | `system.storage.predictive_optimization_operations_history` | Public Preview | 395 days |
 | How much did Zerobus ingest? | `system.lakeflow.zerobus_ingest` | Beta | 395 days |
-| Which tables use my storage? | `system.storage.table_metrics_history` | Generally available | 13 months |
+| Which tables use my storage? | `system.storage.table_metrics_history` | Generally available (per the November 25, 2026 release note) | 13 months |
 
 The first nine are covered below with a query and its result. The last one is the subject of [Part 2](ARTICLE_PART2_LINK_HERE). Every query runs against a serverless SQL warehouse and returns at most ten rows.
 
@@ -260,6 +259,122 @@ A short routine that uses these tables is a good model for your own. Each Monday
 - **Streaming.** You can stream from system tables on Databricks Runtime 16.4 and above. Set `skipChangeCommits` to `true`, and keep the stream within seven days, because system tables use a seven-day VACUUM retention.
 - **Schemas can change.** New columns and new fields in struct columns can appear at any time, so select the columns you need instead of `*`.
 
+## Every system table at a glance
+
+Every table in the documentation index is listed here, grouped by schema, with what it records and its status. "No status label" means the documentation gives no release status for that table. A table marked "Needs" requires a preview, a feature or your account team before it holds data. Whether a table exists in your account depends on which features you use, so run `SHOW TABLES IN system.<schema>` to see yours. `system.billing.account_prices` is not in the documentation index, and it appeared in the test account.
+
+**billing**
+
+- `system.billing.account_prices`: Not in the docs index (no description found). Status: not listed in the docs. Note: not in the docs index.
+- `system.billing.attributed_cost`: Estimated share of SQL warehouse usage per query. Status: Beta.
+- `system.billing.list_prices`: Historical log of SKU prices, a row per price change. Status: no status label in the docs.
+- `system.billing.usage`: All billable usage in the account. Status: no status label in the docs.
+
+**access**
+
+- `system.access.assistant_events`: User messages sent to Genie Code (user-submitted only since May 7, 2026). Status: Public Preview.
+- `system.access.audit`: Audit events from workspaces in the region. Status: Public Preview.
+- `system.access.clean_room_events`: Clean room actions. Status: Public Preview.
+- `system.access.column_lineage`: One record per read or write on a UC column (no record when there is no source). Status: no status label in the docs.
+- `system.access.inbound_network`: Inbound access denied by an ingress policy. Status: Public Preview.
+- `system.access.outbound_network`: Outbound internet access denied. Status: Public Preview.
+- `system.access.table_lineage`: One record per read or write on a UC table or path. Status: no status label in the docs.
+- `system.access.workspaces_latest`: Slow-changing metadata of all workspaces in the account. Status: Public Preview.
+
+**query**
+
+- `system.query.history`: Queries on SQL warehouses, serverless notebooks and jobs (index text); page also names Lakeflow pipelines. Status: no status label in the docs.
+
+**lakeflow**
+
+- `system.lakeflow.job_run_timeline`: Start and end times of job runs. Status: no status label in the docs.
+- `system.lakeflow.job_task_run_timeline`: Start and end times and compute for task runs. Status: no status label in the docs.
+- `system.lakeflow.job_tasks`: All job tasks (SCD2). Status: no status label in the docs.
+- `system.lakeflow.jobs`: All jobs created in the account (SCD2). Status: no status label in the docs.
+- `system.lakeflow.pipeline_update_timeline`: Start and end times and compute for pipeline updates. Status: no status label in the docs.
+- `system.lakeflow.pipelines`: All pipelines created in the account. Status: no status label in the docs.
+- `system.lakeflow.zerobus_ingest`: Records ingested with Zerobus Ingest. Status: Beta.
+- `system.lakeflow.zerobus_stream`: Stream events from Zerobus Ingest. Status: Beta.
+
+**lakeflow_pipeline_events_preview**
+
+- `system.lakeflow_pipeline_events_preview.pipeline_events`: Pipeline event log entries (lifecycle, flow progress, data quality, errors). Page: moves to system.lakeflow.pipeline_events at GA. Status: Beta. Note: moves to system.lakeflow.pipeline_events at general availability.
+
+**compute**
+
+- `system.compute.clusters`: SCD history of compute configs (all-purpose, jobs, pipelines, pipeline maintenance). Status: no status label in the docs.
+- `system.compute.instance_events`: State transitions of classic compute instances. Status: Public Preview.
+- `system.compute.instance_pools`: SCD history of instance pool configs. Status: Public Preview.
+- `system.compute.node_timeline`: Minute-level utilization per node (all-purpose and jobs compute). Status: no status label in the docs.
+- `system.compute.node_types`: Currently available node types with hardware info. Status: no status label in the docs.
+- `system.compute.warehouse_events`: SQL warehouse start, stop, running, scale up and down. Status: no status label in the docs.
+- `system.compute.warehouses`: SCD history of SQL warehouse configs. Status: no status label in the docs.
+
+**storage**
+
+- `system.storage.auto_upgrade_operations_history`: Feature enablement by automatic upgrades on UC managed tables. Status: Public Preview.
+- `system.storage.predictive_optimization_operations_history`: Operation history of predictive optimization. Status: Public Preview.
+- `system.storage.table_metrics_history`: Daily storage size of UC managed tables, MVs, streaming tables. Status: Generally available (per the November 25, 2026 release note).
+
+**alert**
+
+- `system.alert.alert_evaluation_history`: One row per alert evaluation. Status: no status label in the docs.
+- `system.alert.alerts`: SCD of alert configuration. Status: no status label in the docs.
+
+**serving**
+
+- `system.serving.endpoint_usage`: Token counts per serving request; needs usage tracking enabled on the endpoint. Status: Public Preview. Needs: usage tracking enabled on the endpoint.
+- `system.serving.served_entities`: SCD metadata for served entities per endpoint. Status: Public Preview.
+
+**ai_gateway**
+
+- `system.ai_gateway.external_model_spend`: Estimated USD spend for external models, hourly. Status: Beta.
+- `system.ai_gateway.usage`: Unity Gateway requests: tokens, latency, routing. Status: Public Preview. Note: a billed feature.
+
+**mlflow**
+
+- `system.mlflow.experiments_latest`: One row per experiment. Status: Public Preview.
+- `system.mlflow.run_metrics_history`: Time series of metrics logged on runs. Status: Public Preview.
+- `system.mlflow.runs_latest`: One row per run, params, tags, aggregated metrics. Status: Public Preview.
+
+**sharing**
+
+- `system.sharing.materialization_history`: Data materializations from view sharing, MVs, streaming tables via OpenSharing. Status: Public Preview (page banner; the index shows no label). Needs: an account admin to enable it in the account console Previews.
+
+**marketplace**
+
+- `system.marketplace.listing_access_events`: Consumer info for request-data and get-data events. Status: Public Preview.
+- `system.marketplace.listing_funnel_events`: Consumer impressions and funnel data. Status: Public Preview.
+
+**data_classification**
+
+- `system.data_classification.results`: Column-level detections of sensitive data classes. Status: Public Preview (index; the page has no banner).
+
+**data_quality_monitoring**
+
+- `system.data_quality_monitoring.table_results`: Freshness and completeness check results, incidents. Status: no status label in the docs.
+
+**tags**
+
+- `system.tags.governed_tags`: Governed tag definitions in the account. Status: Beta.
+
+**replication**
+
+- `system.replication.states`: Replication status for managed disaster recovery (gated, apply via account team). Status: no status label in the docs. Needs: gated: apply through your account team.
+
+**lakebase**
+
+- `system.lakebase.active_session_history`: Sampled snapshots of active Postgres backend state, including what each session is running and waiting on. Status: Beta. Needs: a workspace admin to turn on the Lakebase preview.
+- `system.lakebase.compute_counters`: Per-window compute and host counter deltas. Status: Beta. Needs: a workspace admin to turn on the Lakebase preview.
+- `system.lakebase.compute_gauges`: Point-in-time compute capacity and health values. Status: Beta. Needs: a workspace admin to turn on the Lakebase preview.
+- `system.lakebase.database_counters`: Per-window Postgres database counter deltas. Status: Beta. Needs: a workspace admin to turn on the Lakebase preview.
+- `system.lakebase.database_gauges`: Point-in-time Postgres database values. Status: Beta. Needs: a workspace admin to turn on the Lakebase preview.
+- `system.lakebase.ddl_history`: Captured top-level DDL and schema-change events. Status: Beta. Needs: a workspace admin to turn on the Lakebase preview.
+- `system.lakebase.pg_stat_statements_counters`: Per-window execution statistics for normalized statements. Status: Beta. Needs: a workspace admin to turn on the Lakebase preview.
+- `system.lakebase.plan_history`: Captured query executions and their plans. Status: Beta. Needs: a workspace admin to turn on the Lakebase preview.
+- `system.lakebase.postgres_logs`: Structured Postgres log events. Status: Beta. Needs: a workspace admin to turn on the Lakebase preview.
+- `system.lakebase.wait_event_counters`: Per-window counts and durations for Postgres wait events. Status: Beta. Needs: a workspace admin to turn on the Lakebase preview.
+
 ## Best practices
 
 - Start from the question, then pick the table, and keep each query in a file with a date filter.
@@ -273,6 +388,8 @@ A short routine that uses these tables is a good model for your own. Each Monday
 System tables record cost, activity, health and storage for your whole account, in Unity Catalog tables that you query with SQL. Pick the table by the question, check its status and retention, and add a date filter to every query. Use them for account-wide questions, and use the run and query pages for what is happening right now.
 
 Which system table do you query most, and which one would you like to see documented better?
+
+Part 2 covers the storage table in depth: ARTICLE_PART2_LINK_HERE
 
 ## References
 
