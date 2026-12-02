@@ -265,7 +265,7 @@ Use this as a reference: find the schema, then the table. Every table in the doc
 
 **billing**
 
-- `system.billing.account_prices`: Not in the docs index (no description found). Status: not listed in the docs. Note: not in the docs index.
+- `system.billing.account_prices`: Not in the docs index, so there's no documented description or status.
 - `system.billing.attributed_cost`: Estimated share of SQL warehouse usage per query. Status: Beta.
 - `system.billing.list_prices`: Historical log of SKU prices, a row per price change. Status: no status label in the docs.
 - `system.billing.usage`: All billable usage in the account. Status: no status label in the docs.
@@ -275,22 +275,22 @@ Use this as a reference: find the schema, then the table. Every table in the doc
 - `system.access.assistant_events`: User messages sent to Genie Code (user-submitted only since May 7, 2026). Status: Public Preview.
 - `system.access.audit`: Audit events from workspaces in the region. Status: Public Preview.
 - `system.access.clean_room_events`: Clean room actions. Status: Public Preview.
-- `system.access.column_lineage`: One record per read or write on a UC column (no record when there is no source). Status: no status label in the docs.
+- `system.access.column_lineage`: One record per read or write on a Unity Catalog column (no record when there is no source). Status: no status label in the docs.
 - `system.access.inbound_network`: Inbound access denied by an ingress policy. Status: Public Preview.
 - `system.access.outbound_network`: Outbound internet access denied. Status: Public Preview.
-- `system.access.table_lineage`: One record per read or write on a UC table or path. Status: no status label in the docs.
+- `system.access.table_lineage`: One record per read or write on a Unity Catalog table or path. Status: no status label in the docs.
 - `system.access.workspaces_latest`: Slow-changing metadata of all workspaces in the account. Status: Public Preview.
 
 **query**
 
-- `system.query.history`: Queries on SQL warehouses, serverless notebooks and jobs (index text); page also names Lakeflow pipelines. Status: no status label in the docs.
+- `system.query.history`: Queries on SQL warehouses, serverless notebooks, jobs and Lakeflow pipelines. Status: no status label in the docs.
 
 **lakeflow**
 
 - `system.lakeflow.job_run_timeline`: Start and end times of job runs. Status: no status label in the docs.
 - `system.lakeflow.job_task_run_timeline`: Start and end times and compute for task runs. Status: no status label in the docs.
-- `system.lakeflow.job_tasks`: All job tasks (SCD2). Status: no status label in the docs.
-- `system.lakeflow.jobs`: All jobs created in the account (SCD2). Status: no status label in the docs.
+- `system.lakeflow.job_tasks`: All job tasks, kept as history, one row per change. Status: no status label in the docs.
+- `system.lakeflow.jobs`: All jobs created in the account, kept as history, one row per change. Status: no status label in the docs.
 - `system.lakeflow.pipeline_update_timeline`: Start and end times and compute for pipeline updates. Status: no status label in the docs.
 - `system.lakeflow.pipelines`: All pipelines created in the account. Status: no status label in the docs.
 - `system.lakeflow.zerobus_ingest`: Records ingested with Zerobus Ingest. Status: Beta.
@@ -298,33 +298,33 @@ Use this as a reference: find the schema, then the table. Every table in the doc
 
 **lakeflow_pipeline_events_preview**
 
-- `system.lakeflow_pipeline_events_preview.pipeline_events`: Pipeline event log entries (lifecycle, flow progress, data quality, errors). Page: moves to system.lakeflow.pipeline_events at GA. Status: Beta. Note: moves to system.lakeflow.pipeline_events at general availability.
+- `system.lakeflow_pipeline_events_preview.pipeline_events`: Pipeline event log entries (lifecycle, flow progress, data quality, errors). Status: Beta. Note: moves to system.lakeflow.pipeline_events at general availability.
 
 **compute**
 
-- `system.compute.clusters`: SCD history of compute configs (all-purpose, jobs, pipelines, pipeline maintenance). Status: no status label in the docs.
+- `system.compute.clusters`: Compute configurations (all-purpose, jobs, pipelines, pipeline maintenance), kept as history, one row per change. Status: no status label in the docs.
 - `system.compute.instance_events`: State transitions of classic compute instances. Status: Public Preview.
-- `system.compute.instance_pools`: SCD history of instance pool configs. Status: Public Preview.
+- `system.compute.instance_pools`: Instance pool configurations, kept as history, one row per change. Status: Public Preview.
 - `system.compute.node_timeline`: Minute-level utilization per node (all-purpose and jobs compute). Status: no status label in the docs.
 - `system.compute.node_types`: Currently available node types with hardware info. Status: no status label in the docs.
 - `system.compute.warehouse_events`: SQL warehouse start, stop, running, scale up and down. Status: no status label in the docs.
-- `system.compute.warehouses`: SCD history of SQL warehouse configs. Status: no status label in the docs.
+- `system.compute.warehouses`: SQL warehouse configurations, kept as history, one row per change. Status: no status label in the docs.
 
 **storage**
 
-- `system.storage.auto_upgrade_operations_history`: Feature enablement by automatic upgrades on UC managed tables. Status: Public Preview.
+- `system.storage.auto_upgrade_operations_history`: Feature enablement by automatic upgrades on Unity Catalog managed tables. Status: Public Preview.
 - `system.storage.predictive_optimization_operations_history`: Operation history of predictive optimization. Status: Public Preview.
-- `system.storage.table_metrics_history`: Daily storage size of UC managed tables, MVs, streaming tables. Status: Generally available (per the November 25, 2026 release note).
+- `system.storage.table_metrics_history`: Daily storage size of Unity Catalog managed tables, materialized views and streaming tables. Status: Generally available (per the November 25, 2026 release note).
 
 **alert**
 
 - `system.alert.alert_evaluation_history`: One row per alert evaluation. Status: no status label in the docs.
-- `system.alert.alerts`: SCD of alert configuration. Status: no status label in the docs.
+- `system.alert.alerts`: Alert configuration, kept as history, one row per change. Status: no status label in the docs.
 
 **serving**
 
 - `system.serving.endpoint_usage`: Token counts per serving request; needs usage tracking enabled on the endpoint. Status: Public Preview. Needs: usage tracking enabled on the endpoint.
-- `system.serving.served_entities`: SCD metadata for served entities per endpoint. Status: Public Preview.
+- `system.serving.served_entities`: Metadata for served entities per endpoint, kept as history, one row per change. Status: Public Preview.
 
 **ai_gateway**
 
