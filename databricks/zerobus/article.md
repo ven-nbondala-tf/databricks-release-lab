@@ -214,7 +214,9 @@ Keep Kafka or Event Hubs when several consumers read the same stream, when you n
 - **New columns.** A column added with `ALTER TABLE ... ADD COLUMN` while a stream is open is rejected on that stream until you open a new one. The record fails with `Record decoder/encoder error: unrecognized field name 'coupon_code' ... Error Code: 4044, Error State: 3.` Old-shape records keep working on the open stream. Close the stream and open a new one to send the new column.
 - **REST errors.** A wrong content type returns HTTP 415 with `This endpoint accepts application/json, application/jsonl`, and a bad token returns HTTP 401.
 - **Errors are not retried.** Schema errors arrive as `NonRetriableException`. Fix the record instead of retrying it.
-- **Billing and usage.** Usage is billed as serverless usage under `billing_origin_product = 'LAKEFLOW_CONNECT'`, with the request type in `product_features.lakeflow_connect.zerobus_request_type`. The system tables `system.lakeflow.zerobus_stream` and `system.lakeflow.zerobus_ingest` (Beta) list streams and committed records per table.
+- **Billing and usage.** Usage is billed as serverless usage under `billing_origin_product = 'LAKEFLOW_CONNECT'`, with the request type (`GRPC` or `HTTP`) in `product_features.lakeflow_connect.zerobus_request_type`. In `system.billing.usage`, the rows use the unit DBU and the usage type `PROCESSED_GB`, and `usage_metadata` holds the `table_id`. The rows arrived the day after the test, so wait before you check. The system tables `system.lakeflow.zerobus_stream` and `system.lakeflow.zerobus_ingest` (Beta) list streams and committed records per table.
+
+[image: 05-usage.png | Caption: Zerobus usage in system.billing.usage, by request type. | Alt: A SQL query on system.billing.usage filtered to LAKEFLOW_CONNECT, and its result: two rows, GRPC and HTTP, with unit DBU, usage type PROCESSED_GB and a small number of DBUs.]
 
 ## Best practices
 
