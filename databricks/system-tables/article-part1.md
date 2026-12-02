@@ -68,7 +68,7 @@ Each row below is a question, the table that answers it, and the table's status 
 | How much did Zerobus ingest? | `system.lakeflow.zerobus_ingest` | Beta | 395 days |
 | Which tables use my storage? | `system.storage.table_metrics_history` | Generally available (per the November 25, 2026 release note) | 13 months |
 
-The first nine are covered below with a query and its result. The last one is the subject of [Part 2](ARTICLE_PART2_LINK_HERE). Every query runs against a serverless SQL warehouse and returns at most ten rows.
+The first nine are covered below with a query and its result. The last one is the subject of Part 2. Every query runs against a serverless SQL warehouse and returns at most ten rows.
 
 ### Spend by product
 
@@ -389,7 +389,7 @@ System tables record cost, activity, health and storage for your whole account, 
 
 Which system table do you query most, and which one would you like to see documented better?
 
-Part 2 covers the storage table in depth: ARTICLE_PART2_LINK_HERE
+Part 2, on the storage table, is coming next.
 
 ## References
 
