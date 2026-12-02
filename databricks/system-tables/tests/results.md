@@ -1,7 +1,7 @@
 # System tables test results
 
 Run on 2026-12-01 and 2026-12-02 (UTC) on a serverless SQL warehouse. Queries are in `sql/part1` and `sql/part2`; the saved results are in `tests/results/` and the output files in this folder.
-Result images in `screenshots/` are rendered from those results (query and result table, with emails, UUIDs and long IDs masked). They are not SQL editor captures.
+Part 1 result images in `screenshots/part1-*.png` are real SQL editor captures of the same queries, with emails, IDs and personal names masked. Part 2 images (`screenshots/part2-*.png`) are still rendered from the saved results (query and result table, with emails, UUIDs and long IDs masked) until the December 3 recheck.
 
 ## Probe: tables found here against the docs
 `SHOW SCHEMAS IN system` returns: access, ai, ai_gateway, billing, compute, lakeflow, mlflow, query, serving, sharing, storage (plus information_schema). The `ai` schema has no tables.
@@ -81,6 +81,6 @@ Notes: `jobs` and `pipelines` keep one row per change, so the queries take the l
 - `system.billing.account_prices` exists here and is not in the docs index.
 
 ## Not done
-- No result images from the SQL editor, only rendered results.
+- Part 2 has no SQL editor captures yet, only rendered results. They are replaced after the December 3 recheck.
 - Retention setting (account admin, 30 to 3,650 days) was not changed or tested; it is described from the Nov 18, 2026 release note.
 - The Zerobus table and the demo tables were left in place.
