@@ -22,7 +22,7 @@ System tables are read-only Unity Catalog tables in the `system` catalog. Databr
 
 - They live in schemas such as `billing`, `access`, `compute`, `lakeflow`, `query` and `storage`.
 - Access is governed by Unity Catalog, and the tables cannot be modified.
-- They are free to use. You pay for the compute that runs your queries, and for storage only if you keep data longer than 395 days.
+- Most system tables are free to use. You pay for the compute that runs your queries, and for storage only if you keep data longer than 395 days. `system.ai_gateway.usage` is a billed exception (see Things to know).
 - Many tables keep 395 days of history by default. Some keep data indefinitely, and a few keep less. Check each table's retention in the list below.
 - Each table has its own release status. Where the documentation gives no label, this guide says so.
 
@@ -254,7 +254,7 @@ A short routine that uses these tables is a good model for your own. Each Monday
 - **Retention.** Most tables keep 395 days. Account admins can set an account-wide period from 30 to 3,650 days, and configurable retention is generally available as of November 18, 2026. The first 395 days are free, and data kept longer incurs storage charges. A longer period applies at once and does not backfill history. A shorter period takes seven days to apply.
 - **Regions.** Billing and pricing tables are global. Most other tables, such as audit, lineage, query history and the Lakeflow tables, hold data for workspaces in the same region as the metastore.
 - **Freshness.** System tables are not real-time. Billing rows can arrive many hours after the usage, so wait before you compare days.
-- **Cost.** Querying is free apart from compute. Use a small or serverless warehouse, and filter on a date column so the query reads little.
+- **Cost.** Most system tables are free to query apart from the compute that runs the query. The exception is `system.ai_gateway.usage`: the AI Gateway documentation says usage tracking is a billed Unity Gateway feature, and Databricks charges for the usage it logs to that table ([AI Gateway usage tracking](https://learn.microsoft.com/en-us/azure/databricks/ai-gateway/usage-tracking)). The system tables reference itself says system tables are free, so check the table's own page for billing notes. Use a small or serverless warehouse, and filter on a date column so the query reads little.
 - **Selective queries.** A query that reads too much can fail with "System Table query returned too much data. Please repeat query with more selective predicates." Add a date filter.
 - **Slowly changing tables.** `jobs` and `pipelines` keep one row per change, so take the latest row with `QUALIFY ROW_NUMBER()`.
 - **Streaming.** You can stream from system tables on Databricks Runtime 16.4 and above. Set `skipChangeCommits` to `true`, and keep the stream within seven days, because system tables use a seven-day VACUUM retention.
@@ -285,4 +285,5 @@ Which system table do you query most, and which one would you like to see docume
 - [Warehouse events system table](https://learn.microsoft.com/en-us/azure/databricks/admin/system-tables/warehouse-events)
 - [Predictive optimization system table](https://learn.microsoft.com/en-us/azure/databricks/admin/system-tables/predictive-optimization)
 - [Zerobus Ingest system tables](https://learn.microsoft.com/en-us/azure/databricks/admin/system-tables/zerobus-ingest)
+- [AI Gateway usage tracking](https://learn.microsoft.com/en-us/azure/databricks/ai-gateway/usage-tracking)
 - [November 2026 release notes](https://learn.microsoft.com/en-us/azure/databricks/release-notes/product/2026/november)

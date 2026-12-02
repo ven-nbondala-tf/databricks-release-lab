@@ -9,7 +9,7 @@ Tags: Databricks, Data Engineering, System Tables, Delta Lake, Cost Optimization
 
 ---
 
-Storage grows quietly in Databricks. A table that nobody reads can sit in your account for months while its size keeps counting toward your storage cost. The table metrics history system table, `system.storage.table_metrics_history`, records the daily storage size of your Unity Catalog managed tables, and it became generally available on November 25, 2026. This guide uses it to find the largest tables, track growth, split storage by team and find clean-up candidates. This is Part 2 of a series on system tables, and the complete code for this guide is on GitHub: [databricks/system-tables](https://github.com/ven-nbondala-tf/databricks-release-lab/tree/main/databricks/system-tables).
+Storage grows quietly in Databricks. A table that nobody reads can sit in your account for months while its size keeps counting toward your storage cost. The table metrics history system table, `system.storage.table_metrics_history`, records the daily storage size of your Unity Catalog managed tables, and it became generally available on November 25, 2026. This guide uses it to find the largest tables, track growth, split storage by team and find tables to look at. This is Part 2 of a series on system tables, and the complete code for this guide is on GitHub: [databricks/system-tables](https://github.com/ven-nbondala-tf/databricks-release-lab/tree/main/databricks/system-tables).
 
 [VIDEO: add the YouTube link here]
 Caption: A short walkthrough of the storage queries.
@@ -138,9 +138,9 @@ ORDER BY SUM(m.active_bytes) DESC;
 
 The `untagged` row shows how much storage has no owner team. Tag the largest tables first.
 
-**Step 6: Find clean-up candidates**
+**Step 6: Find tables to look at**
 
-The system tables have no column for the last time a table was read. As a stand-in, use `system.access.table_lineage`: list large tables that no lineage record shows as a source in the last 90 days.
+The system tables have no column for the last time a table was read. As a stand-in, use `system.access.table_lineage`: list large tables that no lineage record shows as a source in the last 90 days. Lineage does not capture every kind of read, so the result is a list of tables to look at, not a list of tables to drop.
 
 ```sql
 WITH latest AS (
@@ -164,13 +164,13 @@ ORDER BY l.active_bytes DESC
 LIMIT 10;
 ```
 
-[image: part2-05-cleanup-candidates.png | Caption: Large tables with no recorded read in the last 90 days. | Alt: A query that joins the latest snapshot to table lineage, and its result: tables with their owner (masked), size in megabytes and an empty last read column, because no read was recorded.]
+[image: part2-05-cleanup-candidates.png | Caption: Tables to look at: large tables with no recorded read in the last 90 days. | Alt: A query that joins the latest snapshot to table lineage, and its result: tables with their owner (masked), size in megabytes and an empty last read column, because no read was recorded.]
 
-This list is a starting point, not a drop list. Lineage records reads from Databricks compute only, and it keeps 395 days at most, so a table read by an outside tool, or only once a year, can look unused. Ask the owner before you drop anything.
+Lineage records reads from Databricks compute that it tracks. It does not capture every kind of read, for example a read from an outside tool, and it keeps 395 days at most, so a table read only once a year can look unused. Ask the owner before you drop anything.
 
 **Step 7: Check what VACUUM could free**
 
-`vacuumable_bytes` and `time_travel_bytes` show storage that a table keeps but a query does not read. They help you decide where to run VACUUM or shorten retention.
+The table tracks the size of the current table, that is, the files that the table's current version uses. It does not track the old files that VACUUM removes. Columns such as `vacuumable_bytes` and `time_travel_bytes` are meant to show storage that a table keeps but a query does not read, to help you decide where to run VACUUM or shorten retention. In our account those columns were NULL.
 
 ```sql
 SELECT CONCAT_WS('.', catalog_name, schema_name, table_name) AS table,
@@ -185,13 +185,13 @@ LIMIT 5;
 
 [image: part2-06-vacuumable-and-time-travel.png | Caption: Active, vacuumable, time travel and total sizes. In our test only the active size was filled. | Alt: A query on the latest snapshot, and its result: five tables with the active size in megabytes and empty vacuumable, time travel and total columns.]
 
-In our test, the columns other than `active_bytes` were NULL for every table, so this query showed nothing to free. The docs say the total storage columns are NULL unless the account is in the Private Preview.
+In our test, the reclaimable-space columns (`vacuumable_bytes`, `time_travel_bytes`) and the total columns were NULL for every table, so this query showed nothing to free. The docs say the total storage columns are NULL unless the account is in the Private Preview.
 
 ## Example: a monthly storage review
 
 Run the largest tables, growth and team queries once a month and keep the results. Start with the `untagged` row: if it holds most of the storage, tag the largest tables before you do anything else. Then read the growth list from the top, and ask each owner whether the growth is expected. Last, run the clean-up query and send the list to the owners. The full example, including the queries and a VACUUM test, is in the [system-tables folder](https://github.com/ven-nbondala-tf/databricks-release-lab/tree/main/databricks/system-tables) of the repository.
 
-We also ran a VACUUM test. We rewrote a table four times so that most of its files were no longer referenced. `VACUUM ... DRY RUN` listed 16 files to remove, and after `VACUUM` it listed none. The table's active files and active bytes were the same before and after, so VACUUM does not change `active_bytes`. The total storage columns that would show the freed space were NULL in our account, so we could not see the change in this table.
+We also ran a VACUUM test. We rewrote a table four times so that most of its files were no longer referenced. `VACUUM ... DRY RUN` listed 16 files to remove, and after `VACUUM` it listed none. The table's active files and active bytes were the same before and after, because the files VACUUM removed were old files that the current table did not use. This is the evidence that the table tracks the current table's size, not the old files. The columns that would show the reclaimable space were NULL in our account, so we could not see the change in this table.
 
 ## Things to know
 
@@ -200,7 +200,8 @@ We also ran a VACUUM test. We rewrote a table four times so that most of its fil
 - **Coverage.** Foreign tables and Hive metastore tables are not included. Tables whose transaction log is in an archive tier cannot be sized. The table is not available in Azure China regions.
 - **NULL columns.** `total_bytes`, `total_files` and `metric_type` are NULL without the Private Preview. Filter on `active_bytes` for sizes you can rely on.
 - **Dropped tables.** A dropped table keeps its old rows. Filter on `table_dropped_time IS NULL` and on the latest snapshot to get what exists today.
-- **Last access.** No system table has a last access column. Lineage and query history are stand-ins with limits.
+- **Last access.** No system table has a last access column. Lineage is a stand-in, and it does not capture every kind of read.
+- **Old files.** The table tracks the current table's size. Files that VACUUM can remove are not in `active_bytes`, and the columns meant to show them were NULL here.
 
 ## Best practices
 
@@ -212,7 +213,7 @@ We also ran a VACUUM test. We rewrote a table four times so that most of its fil
 
 ## Summary
 
-The table metrics history system table gives a daily size for every managed table, materialized view and streaming table, for 13 months. Use it to find the largest tables, watch growth, attribute storage to teams and build a clean-up list, and remember that it has no last access column. It is the right source for a monthly storage review, and `DESCRIBE DETAIL` is better for a single table right now.
+The table metrics history system table gives a daily size for every managed table, materialized view and streaming table, for 13 months. Use it to find the largest tables, watch growth, attribute storage to teams and build a list of tables to look at, and remember that it has no last access column. It is the right source for a monthly storage review, and `DESCRIBE DETAIL` is better for a single table right now.
 
 Which of your tables would you expect at the top of the list?
 
