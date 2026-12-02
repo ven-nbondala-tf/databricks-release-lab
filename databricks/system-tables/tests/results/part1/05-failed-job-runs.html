@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;padding:28px;background:#F7F5F0;font-family:Inter,Helvetica,Arial,sans-serif;color:#1E2329;width:1120px}
+pre{background:#1E2329;color:#E8E6E1;border-radius:10px;padding:16px 20px;font:14px/1.45 ui-monospace,Menlo,monospace;margin:0 0 16px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #D9D5CC;font-size:14px}
+th{background:#ECE9E2;text-align:left;padding:8px 12px}td{padding:8px 12px;border-top:1px solid #E5E2DA;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+</style></head><body><pre>-- Failed job runs in the last 30 days, with their duration.
+WITH latest_jobs AS (
+  SELECT job_id, name FROM system.lakeflow.jobs
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY workspace_id, job_id ORDER BY change_time DESC) = 1
+),
+runs AS (
+  SELECT job_id, run_id, MAX(result_state) AS result_state, MAX(termination_code) AS termination_code,
+         MIN(period_start_time) AS started, MAX(period_end_time) AS ended
+  FROM system.lakeflow.job_run_timeline
+  WHERE period_start_time &gt;= date_sub(current_date(), 30)
+  GROUP BY job_id, run_id
+)
+SELECT j.name AS job, r.started, r.result_state, r.termination_code,
+       ROUND(TIMESTAMPDIFF(SECOND, r.started, r.ended) / 60, 1) AS minutes
+FROM runs r LEFT JOIN latest_jobs j USING (job_id)
+WHERE r.result_state IN (&#x27;ERROR&#x27;, &#x27;FAILED&#x27;, &#x27;TIMED_OUT&#x27;)
+ORDER BY r.started DESC
+LIMIT 10;</pre><table><tr><th>job</th><th>started</th><th>result_state</th><th>termination_code</th><th>minutes</th></tr><tr><td>serverless-cost-advisor-refresh</td><td>2026-11-27T18:43:44.799Z</td><td>ERROR</td><td>RUN_EXECUTION_ERROR</td><td>6.2</td></tr><tr><td></td><td>2026-11-17T05:56:23.663Z</td><td>ERROR</td><td>INVALID_RUN_CONFIGURATION</td><td>0.0</td></tr><tr><td>sp_serverless_probe</td><td>2026-11-17T05:56:00.156Z</td><td>ERROR</td><td>INVALID_RUN_CONFIGURATION</td><td>0.0</td></tr><tr><td>sp_serverless_probe</td><td>2026-11-17T05:49:59.105Z</td><td>ERROR</td><td>RESOURCE_NOT_FOUND</td><td>0.0</td></tr><tr><td>zeroops_load_orders</td><td>2026-11-17T04:30:05.768Z</td><td>ERROR</td><td>RUN_EXECUTION_ERROR</td><td>0.3</td></tr><tr><td>zeroops_load_orders</td><td>2026-11-17T04:25:03.862Z</td><td>ERROR</td><td>RUN_EXECUTION_ERROR</td><td>0.4</td></tr><tr><td>zeroops_load_orders</td><td>2026-11-17T03:16:21.999Z</td><td>ERROR</td><td>RUN_EXECUTION_ERROR</td><td>0.3</td></tr><tr><td>zeroops_load_orders</td><td>2026-11-17T03:15:55.015Z</td><td>ERROR</td><td>RUN_EXECUTION_ERROR</td><td>0.3</td></tr><tr><td>zeroops_load_orders</td><td>2026-11-17T03:14:37.876Z</td><td>ERROR</td><td>RUN_EXECUTION_ERROR</td><td>0.4</td></tr><tr><td>zeroops_load_orders</td><td>2026-11-17T02:58:10.528Z</td><td>ERROR</td><td>RUN_EXECUTION_ERROR</td><td>0.7</td></tr></table></body></html>

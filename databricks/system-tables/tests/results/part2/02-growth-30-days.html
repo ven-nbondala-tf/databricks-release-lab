@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;padding:28px;background:#F7F5F0;font-family:Inter,Helvetica,Arial,sans-serif;color:#1E2329;width:1120px}
+pre{background:#1E2329;color:#E8E6E1;border-radius:10px;padding:16px 20px;font:14px/1.45 ui-monospace,Menlo,monospace;margin:0 0 16px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #D9D5CC;font-size:14px}
+th{background:#ECE9E2;text-align:left;padding:8px 12px}td{padding:8px 12px;border-top:1px solid #E5E2DA;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+</style></head><body><pre>-- Growth over the last 30 days: latest snapshot against the oldest snapshot in the window.
+WITH snap AS (
+  SELECT table_id, CONCAT_WS(&#x27;.&#x27;, catalog_name, schema_name, table_name) AS table, snapshot_date, active_bytes
+  FROM system.storage.table_metrics_history
+  WHERE snapshot_date &gt;= date_sub(current_date(), 30) AND table_dropped_time IS NULL
+),
+ends AS (
+  SELECT table_id, table,
+         MAX_BY(active_bytes, snapshot_date) AS now_bytes,
+         MIN_BY(active_bytes, snapshot_date) AS then_bytes,
+         MIN(snapshot_date) AS first_seen
+  FROM snap GROUP BY table_id, table
+  HAVING MAX(snapshot_date) = (SELECT MAX(snapshot_date) FROM system.storage.table_metrics_history)
+)
+SELECT table, first_seen, ROUND(then_bytes / 1e6, 2) AS then_mb, ROUND(now_bytes / 1e6, 2) AS now_mb,
+       ROUND((now_bytes - then_bytes) / 1e6, 2) AS growth_mb
+FROM ends
+ORDER BY now_bytes - then_bytes DESC
+LIMIT 10;</pre><table><tr><th>table</th><th>first_seen</th><th>then_mb</th><th>now_mb</th><th>growth_mb</th></tr><tr><td><catalog>.jct_demo.bronze_customers</td><td>2026-11-09</td><td>0.01</td><td>0.02</td><td>0.0</td></tr><tr><td><catalog>.ops.incident_reports</td><td>2026-11-12</td><td>0.15</td><td>0.15</td><td>0.0</td></tr><tr><td><catalog>.advisor.advisor_untagged</td><td>2026-11-28</td><td>0.02</td><td>0.02</td><td>0.0</td></tr><tr><td><catalog>.cost_demo.orders_by_customer</td><td>2026-11-24</td><td>0.42</td><td>0.42</td><td>0.0</td></tr><tr><td><catalog>.failure_demo.customers</td><td>2026-11-12</td><td>0.0</td><td>0.0</td><td>0.0</td></tr><tr><td><catalog>.forecast_demo.returns_daily</td><td>2026-11-22</td><td>0.01</td><td>0.01</td><td>0.0</td></tr><tr><td><catalog>.forecast_demo.sales_daily</td><td>2026-11-22</td><td>0.02</td><td>0.02</td><td>0.0</td></tr><tr><td><catalog>.forecast_demo.fc_t5_v2_promo_past</td><td>2026-11-22</td><td>0.0</td><td>0.0</td><td>0.0</td></tr><tr><td><catalog>.forecast_demo.fc_t3_v2_holidays</td><td>2026-11-22</td><td>0.0</td><td>0.0</td><td>0.0</td></tr><tr><td>workspace.default.raw_orders</td><td>2026-11-04</td><td>0.0</td><td>0.0</td><td>0.0</td></tr></table></body></html>

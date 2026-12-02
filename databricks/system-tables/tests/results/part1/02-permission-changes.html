@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;padding:28px;background:#F7F5F0;font-family:Inter,Helvetica,Arial,sans-serif;color:#1E2329;width:1120px}
+pre{background:#1E2329;color:#E8E6E1;border-radius:10px;padding:16px 20px;font:14px/1.45 ui-monospace,Menlo,monospace;margin:0 0 16px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #D9D5CC;font-size:14px}
+th{background:#ECE9E2;text-align:left;padding:8px 12px}td{padding:8px 12px;border-top:1px solid #E5E2DA;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+</style></head><body><pre>-- Who changed permissions in the last 30 days.
+SELECT event_time, user_identity.email AS changed_by, action_name,
+       request_params[&#x27;securable_type&#x27;] AS securable_type,
+       request_params[&#x27;securable_full_name&#x27;] AS securable
+FROM system.access.audit
+WHERE event_date &gt;= date_sub(current_date(), 30)
+  AND service_name = &#x27;unityCatalog&#x27;
+  AND action_name = &#x27;updatePermissions&#x27;
+ORDER BY event_time DESC
+LIMIT 10;</pre><table><tr><th>event_time</th><th>changed_by</th><th>action_name</th><th>securable_type</th><th>securable</th></tr><tr><td>2026-11-30T06:38:14.131Z</td><td>&lt;email&gt;</td><td>updatePermissions</td><td>TABLE</td><td><catalog>.zerobus_demo.order_events</td></tr><tr><td>2026-11-30T06:38:13.513Z</td><td>&lt;email&gt;</td><td>updatePermissions</td><td>SCHEMA</td><td><catalog>.zerobus_demo</td></tr><tr><td>2026-11-30T06:38:12.907Z</td><td>&lt;email&gt;</td><td>updatePermissions</td><td>CATALOG</td><td><catalog></td></tr><tr><td>2026-11-30T06:36:47.471Z</td><td>&lt;email&gt;</td><td>updatePermissions</td><td>TABLE</td><td><catalog>.zerobus_demo.order_events</td></tr><tr><td>2026-11-30T06:36:46.718Z</td><td>&lt;email&gt;</td><td>updatePermissions</td><td>SCHEMA</td><td><catalog>.zerobus_demo</td></tr><tr><td>2026-11-30T06:36:45.537Z</td><td>&lt;email&gt;</td><td>updatePermissions</td><td>CATALOG</td><td><catalog></td></tr><tr><td>2026-11-30T05:49:12.262Z</td><td>&lt;email&gt;</td><td>updatePermissions</td><td>TABLE</td><td><catalog>.zerobus_demo.order_events</td></tr><tr><td>2026-11-30T05:49:11.677Z</td><td>&lt;email&gt;</td><td>updatePermissions</td><td>TABLE</td><td><catalog>.zerobus_demo.order_events</td></tr><tr><td>2026-11-30T05:49:10.923Z</td><td>&lt;email&gt;</td><td>updatePermissions</td><td>SCHEMA</td><td><catalog>.zerobus_demo</td></tr><tr><td>2026-11-30T05:49:10.121Z</td><td>&lt;email&gt;</td><td>updatePermissions</td><td>CATALOG</td><td><catalog></td></tr></table></body></html>

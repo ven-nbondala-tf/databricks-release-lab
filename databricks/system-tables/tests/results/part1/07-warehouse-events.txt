@@ -1,0 +1,8 @@
+07-warehouse-events: SUCCEEDED 
+warehouse_id | event_type | events | latest
+<id> | STARTING | 59 | 2026-12-02T06:36:19.102Z
+<id> | RUNNING | 59 | 2026-12-02T06:36:20.511Z
+<id> | STOPPING | 58 | 2026-11-30T20:25:26.953Z
+<id> | SCALED_UP | 57 | 2026-12-02T06:36:20.482Z
+<id> | STOPPED | 56 | 2026-11-30T20:25:57.249Z
+<id> | SCALED_DOWN | 56 | 2026-11-30T20:25:57.076Z

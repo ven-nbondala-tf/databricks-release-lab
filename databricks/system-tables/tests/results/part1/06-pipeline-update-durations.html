@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;padding:28px;background:#F7F5F0;font-family:Inter,Helvetica,Arial,sans-serif;color:#1E2329;width:1120px}
+pre{background:#1E2329;color:#E8E6E1;border-radius:10px;padding:16px 20px;font:14px/1.45 ui-monospace,Menlo,monospace;margin:0 0 16px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #D9D5CC;font-size:14px}
+th{background:#ECE9E2;text-align:left;padding:8px 12px}td{padding:8px 12px;border-top:1px solid #E5E2DA;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+</style></head><body><pre>-- Pipeline update durations over the last 30 days.
+WITH latest_pipelines AS (
+  SELECT pipeline_id, name FROM system.lakeflow.pipelines
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY workspace_id, pipeline_id ORDER BY change_time DESC) = 1
+),
+updates AS (
+  SELECT pipeline_id, update_id, MAX(result_state) AS result_state,
+         MIN(period_start_time) AS started, MAX(period_end_time) AS ended
+  FROM system.lakeflow.pipeline_update_timeline
+  WHERE period_start_time &gt;= date_sub(current_date(), 30)
+  GROUP BY pipeline_id, update_id
+)
+SELECT p.name AS pipeline, u.started, u.result_state,
+       ROUND(TIMESTAMPDIFF(SECOND, u.started, u.ended) / 60, 1) AS minutes
+FROM updates u LEFT JOIN latest_pipelines p USING (pipeline_id)
+ORDER BY minutes DESC
+LIMIT 10;</pre><table><tr><th>pipeline</th><th>started</th><th>result_state</th><th>minutes</th></tr><tr><td>[dev &lt;user&gt;] airlines_bronze_pipeline</td><td>2026-11-04T01:58:55.115Z</td><td>COMPLETED</td><td>23.1</td></tr><tr><td>[dev &lt;user&gt;] airlines_silver_pipeline</td><td>2026-11-04T02:22:46.785Z</td><td>COMPLETED</td><td>8.6</td></tr><tr><td>[dev &lt;user&gt;] airlines_bronze_pipeline</td><td>2026-11-04T01:48:01.569Z</td><td>FAILED</td><td>5.3</td></tr><tr><td>[dev &lt;user&gt;] airlines_bronze_pipeline</td><td>2026-11-04T01:56:16.133Z</td><td>CANCELED</td><td>2.2</td></tr><tr><td>[dev &lt;user&gt;] airlines_bronze_pipeline</td><td>2026-11-04T01:54:44.687Z</td><td>FAILED</td><td>1.5</td></tr><tr><td>[dev &lt;user&gt;] airlines_bronze_pipeline</td><td>2026-11-05T06:00:10.792Z</td><td>COMPLETED</td><td>1.1</td></tr><tr><td>[dev &lt;user&gt;] airlines_bronze_pipeline</td><td>2026-11-08T06:00:07.955Z</td><td>COMPLETED</td><td>1.1</td></tr><tr><td>[dev &lt;user&gt;] airlines_bronze_pipeline</td><td>2026-11-06T06:00:10.738Z</td><td>COMPLETED</td><td>1.1</td></tr><tr><td>[dev &lt;user&gt;] airlines_bronze_pipeline</td><td>2026-11-04T06:00:09.366Z</td><td>COMPLETED</td><td>1.0</td></tr><tr><td>[dev &lt;user&gt;] airlines_bronze_pipeline</td><td>2026-11-07T06:00:05.597Z</td><td>COMPLETED</td><td>1.0</td></tr></table></body></html>

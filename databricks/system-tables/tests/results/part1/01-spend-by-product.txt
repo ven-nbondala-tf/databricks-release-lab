@@ -1,0 +1,11 @@
+01-spend-by-product: SUCCEEDED 
+billing_origin_product | dbus | list_price_usd
+SQL | 74.98 | 52.16
+JOBS | 60.63 | 21.22
+INTERACTIVE | 4.41 | 3.31
+DLT | 9.27 | 3.24
+PREDICTIVE_OPTIMIZATION | 7.02 | 2.46
+DEFAULT_STORAGE | 31.99 | 0.74
+GENIE | 0.10 | 0.01
+NETWORKING | 0.00 | 0.00
+LAKEFLOW_CONNECT | 0.00 | 0.00

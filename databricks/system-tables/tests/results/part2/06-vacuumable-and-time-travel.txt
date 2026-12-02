@@ -1,0 +1,7 @@
+06-vacuumable-and-time-travel: SUCCEEDED 
+table | active_mb | vacuumable_mb | time_travel_mb | total_mb
+<catalog>.cost_demo.orders_by_customer | 0.42 |  |  | 
+<catalog>.ops.incident_reports | 0.15 |  |  | 
+<catalog>.dash_demo.sales | 0.04 |  |  | 
+<catalog>.advisor_synthetic.advisor_candidates | 0.03 |  |  | 
+<catalog>.advisor.advisor_candidates | 0.03 |  |  | 

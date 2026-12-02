@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;padding:28px;background:#F7F5F0;font-family:Inter,Helvetica,Arial,sans-serif;color:#1E2329;width:1120px}
+pre{background:#1E2329;color:#E8E6E1;border-radius:10px;padding:16px 20px;font:14px/1.45 ui-monospace,Menlo,monospace;margin:0 0 16px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #D9D5CC;font-size:14px}
+th{background:#ECE9E2;text-align:left;padding:8px 12px}td{padding:8px 12px;border-top:1px solid #E5E2DA;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+</style></head><body><pre>-- Spend by product over the last 30 days, at list price (not an invoice).
+SELECT u.billing_origin_product,
+       ROUND(SUM(u.usage_quantity), 2) AS dbus,
+       ROUND(SUM(u.usage_quantity * p.pricing.default), 2) AS list_price_usd
+FROM system.billing.usage u
+JOIN system.billing.list_prices p
+  ON u.sku_name = p.sku_name
+ AND u.usage_unit = p.usage_unit
+ AND u.usage_start_time &gt;= p.price_start_time
+ AND (p.price_end_time IS NULL OR u.usage_start_time &lt; p.price_end_time)
+WHERE u.usage_date &gt;= date_sub(current_date(), 30)
+GROUP BY u.billing_origin_product
+ORDER BY list_price_usd DESC
+LIMIT 10;</pre><table><tr><th>billing_origin_product</th><th>dbus</th><th>list_price_usd</th></tr><tr><td>SQL</td><td>74.98</td><td>52.16</td></tr><tr><td>JOBS</td><td>60.63</td><td>21.22</td></tr><tr><td>INTERACTIVE</td><td>4.41</td><td>3.31</td></tr><tr><td>DLT</td><td>9.27</td><td>3.24</td></tr><tr><td>PREDICTIVE_OPTIMIZATION</td><td>7.02</td><td>2.46</td></tr><tr><td>DEFAULT_STORAGE</td><td>31.99</td><td>0.74</td></tr><tr><td>GENIE</td><td>0.10</td><td>0.01</td></tr><tr><td>NETWORKING</td><td>0.00</td><td>0.00</td></tr><tr><td>LAKEFLOW_CONNECT</td><td>0.00</td><td>0.00</td></tr></table></body></html>

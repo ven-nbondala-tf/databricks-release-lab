@@ -1,0 +1,12 @@
+01-largest-tables: SUCCEEDED 
+table | table_type | active_mb | active_files
+<catalog>.cost_demo.orders_by_customer | MANAGED_TABLE | 0.42 | 1
+<catalog>.ops.incident_reports | MANAGED_TABLE | 0.15 | 12
+<catalog>.dash_demo.sales | MANAGED_TABLE | 0.04 | 21
+<catalog>.advisor_synthetic.advisor_candidates | MANAGED_TABLE | 0.03 | 4
+<catalog>.advisor.advisor_candidates | MANAGED_TABLE | 0.03 | 4
+<catalog>.zerobus_demo.order_events | MANAGED_TABLE | 0.02 | 1
+<catalog>.jct_demo.bronze_orders | MANAGED_TABLE | 0.02 | 8
+<catalog>.forecast_demo.sales_daily | MANAGED_TABLE | 0.02 | 8
+<catalog>.advisor.advisor_untagged | MANAGED_TABLE | 0.02 | 4
+<catalog>.advisor_synthetic.advisor_compare | MANAGED_TABLE | 0.02 | 4

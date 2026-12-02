@@ -1,0 +1,14 @@
+---
+config:
+  look: handDrawn
+  theme: neutral
+---
+flowchart LR
+    S["system catalog"]
+    S --> A["billing<br/>what it costs"]
+    S --> B["access<br/>who did what, what reads what"]
+    S --> C["query<br/>how queries ran"]
+    S --> D["lakeflow<br/>jobs, pipelines, Zerobus"]
+    S --> E["compute<br/>warehouses and clusters"]
+    S --> F["storage<br/>table size, optimization"]
+    S --> G["serving, ai_gateway, mlflow, sharing<br/>models, AI and sharing"]

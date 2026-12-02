@@ -1,0 +1,89 @@
+01-spend-by-product: SUCCEEDED 
+billing_origin_product | dbus | list_price_usd
+SQL | 74.98 | 52.16
+JOBS | 60.63 | 21.22
+INTERACTIVE | 4.41 | 3.31
+DLT | 9.27 | 3.24
+PREDICTIVE_OPTIMIZATION | 7.02 | 2.46
+DEFAULT_STORAGE | 31.99 | 0.74
+GENIE | 0.10 | 0.01
+NETWORKING | 0.00 | 0.00
+LAKEFLOW_CONNECT | 0.00 | 0.00
+
+02-permission-changes: SUCCEEDED 
+event_time | changed_by | action_name | securable_type | securable
+2026-11-30T06:38:14.131Z | <email> | updatePermissions | TABLE | <catalog>.zerobus_demo.order_events
+2026-11-30T06:38:13.513Z | <email> | updatePermissions | SCHEMA | <catalog>.zerobus_demo
+2026-11-30T06:38:12.907Z | <email> | updatePermissions | CATALOG | <catalog>
+2026-11-30T06:36:47.471Z | <email> | updatePermissions | TABLE | <catalog>.zerobus_demo.order_events
+2026-11-30T06:36:46.718Z | <email> | updatePermissions | SCHEMA | <catalog>.zerobus_demo
+2026-11-30T06:36:45.537Z | <email> | updatePermissions | CATALOG | <catalog>
+2026-11-30T05:49:12.262Z | <email> | updatePermissions | TABLE | <catalog>.zerobus_demo.order_events
+2026-11-30T05:49:11.677Z | <email> | updatePermissions | TABLE | <catalog>.zerobus_demo.order_events
+2026-11-30T05:49:10.923Z | <email> | updatePermissions | SCHEMA | <catalog>.zerobus_demo
+2026-11-30T05:49:10.121Z | <email> | updatePermissions | CATALOG | <catalog>
+
+03-table-readers: SUCCEEDED 
+entity_type | reads | last_read
+not attributed | 85 | 2026-11-30T06:38:26.734Z
+PIPELINE | 6 | 2026-11-30T06:37:53.252Z
+
+04-slowest-queries: SUCCEEDED 
+start_time | executed_by | seconds | read_mb | statement
+2026-11-30T06:37:08.743Z | <email> | 48.9 | 0.0 | CREATE OR REPLACE MATERIALIZED VIEW <catalog>.zerobus_demo
+2026-11-30T04:55:59.822Z | <email> | 40.1 | 0.0 | CREATE OR REPLACE MATERIALIZED VIEW <catalog>.zerobus_demo
+2026-11-28T07:31:27.541Z | <email> | 34.9 | 0.5 | spark.sql(f"CREATE OR REPLACE TABLE {target} AS {select}", a
+2026-11-30T05:50:03.520Z | <email> | 34.4 | 0.0 | CREATE OR REPLACE MATERIALIZED VIEW <catalog>.zerobus_demo
+2026-11-27T18:53:13.204Z | <email> | 32.7 | 0.5 | spark.sql(f"CREATE OR REPLACE TABLE {target} AS SELECT *, CU
+2026-11-27T18:53:46.709Z | <email> | 21.9 | 0.5 | spark.sql(f"CREATE OR REPLACE TABLE {target} AS SELECT *, CU
+2026-11-28T07:56:52.893Z | <email> | 21.6 | 0.5 | spark.sql(f"CREATE OR REPLACE TABLE {target} AS {select}", a
+2026-11-28T07:58:07.318Z | <email> | 20.7 | 0.7 | spark.sql(f"CREATE OR REPLACE TABLE {target} AS {select}", a
+2026-11-28T07:32:40.186Z | <email> | 20.2 | 0.6 | spark.sql(f"CREATE OR REPLACE TABLE {target} AS {select}", a
+2026-11-28T07:32:02.542Z | <email> | 19.9 | 0.5 | spark.sql(f"INSERT INTO {target} {select}", args=used)
+
+05-failed-job-runs: SUCCEEDED 
+job | started | result_state | termination_code | minutes
+serverless-cost-advisor-refresh | 2026-11-27T18:43:44.799Z | ERROR | RUN_EXECUTION_ERROR | 6.2
+ | 2026-11-17T05:56:23.663Z | ERROR | INVALID_RUN_CONFIGURATION | 0.0
+sp_serverless_probe | 2026-11-17T05:56:00.156Z | ERROR | INVALID_RUN_CONFIGURATION | 0.0
+sp_serverless_probe | 2026-11-17T05:49:59.105Z | ERROR | RESOURCE_NOT_FOUND | 0.0
+zeroops_load_orders | 2026-11-17T04:30:05.768Z | ERROR | RUN_EXECUTION_ERROR | 0.3
+zeroops_load_orders | 2026-11-17T04:25:03.862Z | ERROR | RUN_EXECUTION_ERROR | 0.4
+zeroops_load_orders | 2026-11-17T03:16:21.999Z | ERROR | RUN_EXECUTION_ERROR | 0.3
+zeroops_load_orders | 2026-11-17T03:15:55.015Z | ERROR | RUN_EXECUTION_ERROR | 0.3
+zeroops_load_orders | 2026-11-17T03:14:37.876Z | ERROR | RUN_EXECUTION_ERROR | 0.4
+zeroops_load_orders | 2026-11-17T02:58:10.528Z | ERROR | RUN_EXECUTION_ERROR | 0.7
+
+06-pipeline-update-durations: SUCCEEDED 
+pipeline | started | result_state | minutes
+[dev <user>] airlines_bronze_pipeline | 2026-11-04T01:58:55.115Z | COMPLETED | 23.1
+[dev <user>] airlines_silver_pipeline | 2026-11-04T02:22:46.785Z | COMPLETED | 8.6
+[dev <user>] airlines_bronze_pipeline | 2026-11-04T01:48:01.569Z | FAILED | 5.3
+[dev <user>] airlines_bronze_pipeline | 2026-11-04T01:56:16.133Z | CANCELED | 2.2
+[dev <user>] airlines_bronze_pipeline | 2026-11-04T01:54:44.687Z | FAILED | 1.5
+[dev <user>] airlines_bronze_pipeline | 2026-11-05T06:00:10.792Z | COMPLETED | 1.1
+[dev <user>] airlines_bronze_pipeline | 2026-11-08T06:00:07.955Z | COMPLETED | 1.1
+[dev <user>] airlines_bronze_pipeline | 2026-11-06T06:00:10.738Z | COMPLETED | 1.1
+[dev <user>] airlines_bronze_pipeline | 2026-11-04T06:00:09.366Z | COMPLETED | 1.0
+[dev <user>] airlines_bronze_pipeline | 2026-11-07T06:00:05.597Z | COMPLETED | 1.0
+
+07-warehouse-events: SUCCEEDED 
+warehouse_id | event_type | events | latest
+<id> | STARTING | 59 | 2026-12-02T06:36:19.102Z
+<id> | RUNNING | 59 | 2026-12-02T06:36:20.511Z
+<id> | STOPPING | 58 | 2026-11-30T20:25:26.953Z
+<id> | SCALED_UP | 57 | 2026-12-02T06:36:20.482Z
+<id> | STOPPED | 56 | 2026-11-30T20:25:57.249Z
+<id> | SCALED_DOWN | 56 | 2026-11-30T20:25:57.076Z
+
+08-predictive-optimization: SUCCEEDED 
+operation_type | operation_status | operations | dbus
+ANALYZE | SUCCESSFUL | 108 | 6.6579
+CLUSTERING | SUCCESSFUL | 1 | 0.2133
+DATA_SKIPPING_COLUMN_SELECTION | SUCCESSFUL | 1 | 0.1442
+
+09-zerobus-ingest: SUCCEEDED 
+table | commits | records | mb
+<catalog>.zerobus_demo.order_events | 75 | 26702 | 3.85
+<catalog>.zerobus_demo.probe_events | 1 | 1 | 0.0
+

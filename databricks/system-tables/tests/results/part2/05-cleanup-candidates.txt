@@ -1,0 +1,6 @@
+05-cleanup-candidates: SUCCEEDED 
+table | table_owner | active_mb | last_read
+<catalog>.cost_demo.orders_by_customer | <email> | 0.42 | 
+workspace.default.spend_by_customer | <email> | 0.0 | 
+<catalog>.tags_demo.orders_derived | <email> | 0.0 | 
+<catalog>.tags_demo.customers | <email> | 0.0 | 
