@@ -13,7 +13,7 @@ The table metrics history system table (`system.storage.table_metrics_history`) 
 | `sql/part1/` | Nine queries, one per question in Part 1 |
 | `sql/part2/` | Six storage queries for Part 2 |
 | `tests/` | Probe, query runner, demo tables and VACUUM test, their output, and `results.md` |
-| `screenshots/` | One result image for every query (rendered from the saved results, with emails, IDs and URLs masked) |
+| `screenshots/` | One result image for every query, with emails, IDs and URLs masked. Part 1 images are SQL editor captures; Part 2 images are rendered from the saved results until the December 3 recheck |
 | `diagrams/` | The system catalog diagram |
 | `linkedin-image-part1.png`, `linkedin-image-part2.png` | LinkedIn images |
 
