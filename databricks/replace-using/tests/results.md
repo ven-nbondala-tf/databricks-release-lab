@@ -20,6 +20,8 @@ Late snapshot: ignored, as the docs say ("a late or replayed row that is older t
 
 Equal sequence: appended, as the docs say. The docs do not say what happens when the equal sequence arrives in a later batch. Tested in `equal_batches_output.txt`: snapshot a then snapshot b with the same date in two separate refreshes gives 10 rows, the same as one batch.
 
+Unique sequence (`unique_sequence_output.txt`): two S2 snapshots with the same date, loaded in two refreshes, with a sequence that is unique per file. `_metadata.file_modification_time` as the sequence: the second snapshot replaced the first, 5 S2 rows. The date plus a file suffix in one string column (`2026-12-03-a`, `2026-12-03-b`): the same, 5 rows. A string sequence works.
+
 ## In a pipeline (`pipeline_output.txt`)
 A serverless pipeline with `inventory_raw`, `inventory_replace` (REPLACE USING) and `inventory_cdc` (AUTO CDC, KEYS (store_id, product_id), SEQUENCE BY snapshot_date, SCD type 1). Five updates, one per step, on the current channel. All five updates completed. `inventory_replace` matched the standalone table at every step (14, 14, 19, 22 rows after steps 2 to 5).
 

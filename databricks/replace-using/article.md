@@ -118,7 +118,32 @@ The S1 quantities changed, and the other stores are untouched. S1's product P5 i
 
 [image: late-snapshot-ignored.png | Caption: A snapshot with an older sequence than the stored one is ignored. | Alt: A diagram with two inputs, the late snapshot for store S1 with sequence 2026-11-30 and the target for store S1 with sequence 2026-12-02. Both lead to a decision: is the new sequence greater than the stored one? No, because 11-30 is older, so the snapshot is ignored and the target stays unchanged. Yes would replace it.]
 
-**Step 4: two snapshots for S2 with the same date and different quantities.** Both are appended. S2 has 10 rows, two for each product, for example 31 and 77 for P1, both dated 2026-12-03. The documentation says rows that share the same key and the same sequence are appended, and the test confirms it. It makes no difference whether the two files arrive in the same refresh or in two refreshes: both give 10 rows.
+**Step 4: two snapshots for S2 with the same date and different quantities.** Both are appended, and S2 has 10 rows, two for each product. It makes no difference whether the two files arrive in the same refresh or in two refreshes.
+
+Warning: equal sequence values for the same key keep both snapshots, which duplicates rows. This is the S2 result after step 4 for P1 and P2. P3 to P5 look the same:
+
+| store | product | quantity | snapshot date |
+|---|---|---|---|
+| S2 | P1 | 31 | 2026-12-03 |
+| S2 | P1 | 77 | 2026-12-03 |
+| S2 | P2 | 46 | 2026-12-03 |
+| S2 | P2 | 77 | 2026-12-03 |
+
+Use a sequence column that is unique per key, such as a timestamp, or the date plus a file sequence number. `SEQUENCE BY` takes exactly one column, so combine the date and the number in one column. Both options worked in the test. With a unique sequence, the second snapshot replaced the first, and S2 kept 5 rows:
+
+```sql
+-- A timestamp that is unique per file
+SELECT store_id, product_id, quantity, snapshot_date,
+       _metadata.file_modification_time AS snapshot_seq
+FROM STREAM read_files('<volume path>', format => 'csv', header => true)
+
+-- The date plus a file sequence number, here the letter at the end of the file name
+SELECT store_id, product_id, quantity, snapshot_date,
+       CONCAT(CAST(snapshot_date AS STRING), '-', regexp_extract(_metadata.file_name, '_([a-z])[.]csv$', 1)) AS snapshot_seq
+FROM STREAM read_files('<volume path>', format => 'csv', header => true)
+```
+
+Then use `SEQUENCE BY snapshot_seq` in the flow.
 
 **Step 5: a snapshot for a new store, S4.** The three S4 rows are added. The target has 22 rows.
 
@@ -136,7 +161,18 @@ The same five steps ran with AUTO CDC in a pipeline (`KEYS (store_id, product_id
 
 - **AUTO CDC** treats each row as a change for its key. It has no way to know that P5 is missing from the snapshot, so the old P5 row stays. AUTO CDC FROM SNAPSHOT treats keys absent from the snapshot as deleted, but it compares a full snapshot of the whole table, which is not what a per-store file is.
 - **A naive MERGE** (match on store and product, update, insert) keeps the stale P5 row and lets the late snapshot overwrite newer data. It is the version most people write first.
-- **A complete MERGE** needs a guard that skips a snapshot that is not newer, and a delete branch for the rows that are missing. The first version of the delete branch deleted every S1 row when the late snapshot arrived, because the guard had removed the snapshot's rows from the source and every S1 row then counted as missing. The fix is to also compare the snapshot date in the delete condition: `AND t.snapshot_date < DATE'<snapshot date>'`. Each run also needs the store and the date as parameters.
+- **A complete MERGE** needs a guard that skips a snapshot that is not newer, a delete branch for the rows that are missing, and the store and the date passed in for each run.
+
+### A common mistake: the delete condition in MERGE
+
+When the guard filters a late snapshot out of the source, every row of its store has no match in the source. A delete branch that only checks the store then deletes all of them.
+
+| | Broken | Fixed |
+|---|---|---|
+| Delete condition | `WHEN NOT MATCHED BY SOURCE AND t.store_id IN ('S1') THEN DELETE` | `WHEN NOT MATCHED BY SOURCE AND t.store_id IN ('S1') AND t.snapshot_date < DATE'2026-11-30' THEN DELETE` |
+| When the late snapshot (2026-11-30) arrives | The guard removes the snapshot from the source, so every S1 row counts as missing and is deleted. S1 goes from 4 rows to 0 | No S1 row is older than 2026-11-30, so nothing is deleted. S1 keeps its 4 rows |
+
+The extra condition limits the delete to rows that are older than the snapshot.
 
 Use REPLACE USING when each snapshot is a full picture of one key. Use AUTO CDC when your source is a feed of row changes. Use MERGE when the rules are specific to your data.
 
