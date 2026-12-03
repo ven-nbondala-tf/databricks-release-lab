@@ -16,3 +16,4 @@ databricks/token-scopes/tests/.sp.json
 
 # Zerobus tests: service principal ids (no secrets), never commit
 databricks/zerobus/tests/.sp.json
+databricks/replace-using/tests/.pipeline.json

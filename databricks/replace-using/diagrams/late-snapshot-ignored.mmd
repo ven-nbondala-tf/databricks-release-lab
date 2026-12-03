@@ -1,0 +1,15 @@
+---
+config:
+  look: handDrawn
+  theme: neutral
+---
+flowchart LR
+    T["Target, store S1<br/>sequence 2026-12-02"]
+    L["Late snapshot, store S1<br/>sequence 2026-11-30"]
+    C{"Is the new sequence<br/>greater than the stored one?"}
+    I["Ignored<br/>target unchanged"]
+    R["Replaced"]
+    L --> C
+    T --> C
+    C -- "no, 11-30 is older" --> I
+    C -. "yes" .-> R

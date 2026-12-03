@@ -1,0 +1,4 @@
+store_id,product_id,quantity,snapshot_date
+S4,P1,8,2026-12-03
+S4,P2,9,2026-12-03
+S4,P3,10,2026-12-03
