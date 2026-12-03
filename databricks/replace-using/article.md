@@ -11,9 +11,6 @@ Tags: Databricks, Data Engineering, Delta Lake, Streaming, Lakeflow
 
 Some source systems send a full snapshot for one slice of your data at a time: all products of one store, all orders of one day, all rows of one customer. You want the target table to take that slice as the new truth and leave every other slice alone. Databricks REPLACE USING flows do this in one statement, and they became generally available on December 1, 2026. This guide builds a store inventory table that reads snapshot files from a volume, tests what happens to a missing row, a late snapshot and a duplicate, and compares the result with a hand-written MERGE and with AUTO CDC. The complete code for this guide is on GitHub: [databricks/replace-using](https://github.com/ven-nbondala-tf/databricks-release-lab/tree/main/databricks/replace-using).
 
-[VIDEO: add the YouTube link here]
-Caption: A short walkthrough of REPLACE USING flows.
-
 ## What are REPLACE USING flows
 
 A REPLACE USING flow reads a stream of partial snapshots and replaces the rows in the target that match the key columns of each incoming snapshot. It leaves the rest of the table unchanged.
