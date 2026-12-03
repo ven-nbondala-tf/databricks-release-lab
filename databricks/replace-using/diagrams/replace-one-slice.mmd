@@ -1,0 +1,10 @@
+---
+config:
+  look: handDrawn
+  theme: neutral
+---
+flowchart LR
+    B["Target before<br/>S1: 5 products, 2026-12-01<br/>S2: 5 products, 2026-12-01<br/>S3: 5 products, 2026-12-01"]
+    N["New snapshot<br/>store S1 only<br/>4 products, 2026-12-02"]
+    A["Target after<br/>S1: 4 products, 2026-12-02 (replaced)<br/>S2: unchanged<br/>S3: unchanged"]
+    B --> N --> A

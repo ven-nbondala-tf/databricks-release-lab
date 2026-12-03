@@ -1,0 +1,104 @@
+
+=== Step 1: initial load, three stores: files ['step1_S1_2026-12-01.csv', 'step1_S2_2026-12-01.csv', 'step1_S3_2026-12-01.csv']; refresh SUCCEEDED 
+-- inventory after step 1 (SUCCEEDED) 
+store_id | product_id | quantity | snapshot_date
+S1 | P1 | 40 | 2026-12-01
+S1 | P2 | 25 | 2026-12-01
+S1 | P3 | 60 | 2026-12-01
+S1 | P4 | 10 | 2026-12-01
+S1 | P5 | 15 | 2026-12-01
+S2 | P1 | 30 | 2026-12-01
+S2 | P2 | 45 | 2026-12-01
+S2 | P3 | 20 | 2026-12-01
+S2 | P4 | 35 | 2026-12-01
+S2 | P5 | 5 | 2026-12-01
+S3 | P1 | 12 | 2026-12-01
+S3 | P2 | 18 | 2026-12-01
+S3 | P3 | 24 | 2026-12-01
+S3 | P4 | 30 | 2026-12-01
+S3 | P5 | 36 | 2026-12-01
+
+=== Step 2: new snapshot for S1, quantities changed, P5 missing: files ['step2_S1_2026-12-02.csv']; refresh SUCCEEDED 
+-- inventory after step 2 (SUCCEEDED) 
+store_id | product_id | quantity | snapshot_date
+S1 | P1 | 38 | 2026-12-02
+S1 | P2 | 22 | 2026-12-02
+S1 | P3 | 55 | 2026-12-02
+S1 | P4 | 12 | 2026-12-02
+S2 | P1 | 30 | 2026-12-01
+S2 | P2 | 45 | 2026-12-01
+S2 | P3 | 20 | 2026-12-01
+S2 | P4 | 35 | 2026-12-01
+S2 | P5 | 5 | 2026-12-01
+S3 | P1 | 12 | 2026-12-01
+S3 | P2 | 18 | 2026-12-01
+S3 | P3 | 24 | 2026-12-01
+S3 | P4 | 30 | 2026-12-01
+S3 | P5 | 36 | 2026-12-01
+
+=== Step 3: late, older snapshot for S1 (2026-11-30): files ['step3_S1_2026-11-30_late.csv']; refresh SUCCEEDED 
+-- inventory after step 3 (SUCCEEDED) 
+store_id | product_id | quantity | snapshot_date
+S1 | P1 | 38 | 2026-12-02
+S1 | P2 | 22 | 2026-12-02
+S1 | P3 | 55 | 2026-12-02
+S1 | P4 | 12 | 2026-12-02
+S2 | P1 | 30 | 2026-12-01
+S2 | P2 | 45 | 2026-12-01
+S2 | P3 | 20 | 2026-12-01
+S2 | P4 | 35 | 2026-12-01
+S2 | P5 | 5 | 2026-12-01
+S3 | P1 | 12 | 2026-12-01
+S3 | P2 | 18 | 2026-12-01
+S3 | P3 | 24 | 2026-12-01
+S3 | P4 | 30 | 2026-12-01
+S3 | P5 | 36 | 2026-12-01
+
+=== Step 4: two snapshots for S2 with the same date, different quantities: files ['step4_S2_2026-12-03_a.csv', 'step4_S2_2026-12-03_b.csv']; refresh SUCCEEDED 
+-- inventory after step 4 (SUCCEEDED) 
+store_id | product_id | quantity | snapshot_date
+S1 | P1 | 38 | 2026-12-02
+S1 | P2 | 22 | 2026-12-02
+S1 | P3 | 55 | 2026-12-02
+S1 | P4 | 12 | 2026-12-02
+S2 | P1 | 31 | 2026-12-03
+S2 | P1 | 77 | 2026-12-03
+S2 | P2 | 46 | 2026-12-03
+S2 | P2 | 77 | 2026-12-03
+S2 | P3 | 21 | 2026-12-03
+S2 | P3 | 77 | 2026-12-03
+S2 | P4 | 36 | 2026-12-03
+S2 | P4 | 77 | 2026-12-03
+S2 | P5 | 6 | 2026-12-03
+S2 | P5 | 77 | 2026-12-03
+S3 | P1 | 12 | 2026-12-01
+S3 | P2 | 18 | 2026-12-01
+S3 | P3 | 24 | 2026-12-01
+S3 | P4 | 30 | 2026-12-01
+S3 | P5 | 36 | 2026-12-01
+
+=== Step 5: a snapshot for a new store S4: files ['step5_S4_2026-12-03.csv']; refresh SUCCEEDED 
+-- inventory after step 5 (SUCCEEDED) 
+store_id | product_id | quantity | snapshot_date
+S1 | P1 | 38 | 2026-12-02
+S1 | P2 | 22 | 2026-12-02
+S1 | P3 | 55 | 2026-12-02
+S1 | P4 | 12 | 2026-12-02
+S2 | P1 | 31 | 2026-12-03
+S2 | P1 | 77 | 2026-12-03
+S2 | P2 | 46 | 2026-12-03
+S2 | P2 | 77 | 2026-12-03
+S2 | P3 | 21 | 2026-12-03
+S2 | P3 | 77 | 2026-12-03
+S2 | P4 | 36 | 2026-12-03
+S2 | P4 | 77 | 2026-12-03
+S2 | P5 | 6 | 2026-12-03
+S2 | P5 | 77 | 2026-12-03
+S3 | P1 | 12 | 2026-12-01
+S3 | P2 | 18 | 2026-12-01
+S3 | P3 | 24 | 2026-12-01
+S3 | P4 | 30 | 2026-12-01
+S3 | P5 | 36 | 2026-12-01
+S4 | P1 | 8 | 2026-12-03
+S4 | P2 | 9 | 2026-12-03
+S4 | P3 | 10 | 2026-12-03
