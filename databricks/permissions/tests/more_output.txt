@@ -1,0 +1,55 @@
+== Warehouse access control list (is there a default CAN_USE for everyone?)
+   admins ['CAN_MANAGE']
+   users ['CAN_USE']
+
+== Test 3b: BROWSE through the REST API (names visible, data not)
+   list tables without include_browse: HTTP 403 {"error_code": "PERMISSION_DENIED", "message": "Principal 'perm-test-browse' does not have USE CATALOG on Catalog '<catalog>'.", "details": [{"@type": "type.googleapis.
+   list tables with include_browse=true: HTTP 200 names: ['created_later', 'owned', 'sales', 'sales_protected']
+   get one table with include_browse=true: HTTP 200 columns shown: 3 | browse_only: True
+3c BROWSE plus USE CATALOG and USE SCHEMA, no SELECT FAILED  [BAD_REQUEST] [INSUFFICIENT_PERMISSIONS] Insufficient privileges:
+Principal 'perm-test-browse' does not have SELECT on Table '<catalog>.perm_demo.sales'. SQLSTATE: 42501
+
+== Test 4b: a group as owner (workspace-local group via SCIM)
+   create group: HTTP 201 ok
+   GRANT SELECT to the group: ('FAILED', '[RequestId=<id> ErrorClass=PRINCIPAL_DOES_NOT_EXIST.PRINCIPAL_DOES_NOT_EXIST] Could not find principal with name perm-test-group.')
+   owner to the group: ('FAILED', '[RequestId=<id> ErrorClass=PRINCIPAL_DOES_NOT_EXIST.PRINCIPAL_DOES_NOT_EXIST] Could not find principal with name perm-test-group.')
+
+== Test 5 and 6: jobs. The run-as identity decides what the job can read
+   import notebook: 200
+   the service principal creates the job (it becomes the run-as identity): HTTP 200 ok
+   the person who starts the job can read the table: SUCCEEDED
+   5a run now by the owner, run-as lacks SELECT: FAILED / Task read_sales failed with message: Workload failed, see run output for details.
+      error: [INSUFFICIENT_PERMISSIONS] Insufficient privileges:
+Principal 'perm-test-runas' does not have SELECT on Table '<catalog>.perm_demo.sales'. SQLSTATE: 42501
+      trace: INSUFFICIENT_PERMISSIONS] Insufficient privileges: Principal 'perm-test-runas' does not have SELECT on Table '<catalog>.perm_demo.sales'. SQLSTATE: 42501  JVM stacktrace: org.apache.spark.sql.AnalysisException 	at com.databricks.sql.managedcatalog.client.TypeConversionUtils.toAnalysisException(Typ
+   5b run now, run-as has SELECT: SUCCESS / 
+   give the viewer CAN_VIEW on the job: 200
+   6 CAN_VIEW tries to run the job: HTTP 403 {"error_code": "PERMISSION_DENIED", "message": "User <id> does not have Manage Run or Owner or Admin permissions on job 877513367987982", "details": [{"@type": "type.googleapis.com/google.rpc.RequestInfo", "request_id": "<id>", "serving_data": ""}]}
+   6 CAN_VIEW reads the job settings: HTTP 200 name: perm-test-job
+
+== Test 7: a workspace admin without SELECT on the table
+   add to the admins group: 200
+7a workspace admin, no Unity Catalog privileges at all FAILED  [BAD_REQUEST] [INSUFFICIENT_PERMISSIONS] Insufficient privileges:
+Principal 'perm-test-admin' does not have USE CATALOG on Catalog '<catalog>'. SQLSTATE: 42501
+7b workspace admin with USE CATALOG and USE SCHEMA, no SELECT FAILED  [BAD_REQUEST] [INSUFFICIENT_PERMISSIONS] Insufficient privileges:
+Principal 'perm-test-admin' does not have SELECT on Table '<catalog>.perm_demo.sales'. SQLSTATE: 42501
+7c workspace admin grants itself SELECT        FAILED  [BAD_REQUEST] PERMISSION_DENIED: Principal 'perm-test-admin' does not have MANAGE on Table '<catalog>.perm_demo.sales'.
+
+== Test 9: row filter and column mask
+   set row filter: ('SUCCEEDED', '')
+   set column mask: ('SUCCEEDED', '')
+9a service principal with SELECT only          SUCCEEDED  rows=2
+   rows the service principal sees: [['North', 'Laptop', None], ['North', 'Phone', None]]
+   rows the owner sees (all 6 rows, amounts visible): 2 ['900.00', '500.00']
+
+== Cleanup
+   grants revoked: 12
+   removed from admins: 200
+   job deleted: 200
+   group deleted: 204
+   notebook deleted: 200
+   service principal deleted: perm-test-browse 204
+   service principal deleted: perm-test-runas 204
+   service principal deleted: perm-test-canview 204
+   service principal deleted: perm-test-admin 204
+   service principal deleted: perm-test-mask 204

@@ -1,0 +1,33 @@
+== Test 1: one request through every layer (the service principal runs the same query each time)
+1a no SQL entitlement (workspace access only)  HTTP 403  [403] This API is disabled for users without the databricks-sql-access or workspace-consume entitlements. Contact your administrator for more information. [ReqId: <id>]
+   add entitlement databricks-sql-access: 200
+1b SQL entitlement, no CAN USE on the warehouse HTTP 403  [403] This API is disabled for users without the databricks-sql-access or workspace-consume entitlements. Contact your administrator for more information. [ReqId: <id>]
+   grant CAN_USE on the warehouse: 200
+1c warehouse, no USE CATALOG                   HTTP 403  [403] This API is disabled for users without the databricks-sql-access or workspace-consume entitlements. Contact your administrator for more information. [ReqId: <id>]
+1d USE CATALOG, no USE SCHEMA                  HTTP 403  [403] This API is disabled for users without the databricks-sql-access or workspace-consume entitlements. Contact your administrator for more information. [ReqId: <id>]
+1e USE SCHEMA, no SELECT                       HTTP 403  [403] This API is disabled for users without the databricks-sql-access or workspace-consume entitlements. Contact your administrator for more information. [ReqId: <id>]
+1f SELECT granted: everything in place         HTTP 403  [403] This API is disabled for users without the databricks-sql-access or workspace-consume entitlements. Contact your administrator for more information. [ReqId: <id>]
+
+== Test 2: inheritance. SELECT on the schema covers a table created later
+2a table grant revoked, no SELECT              HTTP 403  [403] This API is disabled for users without the databricks-sql-access or workspace-consume entitlements. Contact your administrator for more information. [ReqId: <id>]
+2b SELECT on the schema                        HTTP 403  [403] This API is disabled for users without the databricks-sql-access or workspace-consume entitlements. Contact your administrator for more information. [ReqId: <id>]
+2c table created after the grant, no new grant HTTP 403  [403] This API is disabled for users without the databricks-sql-access or workspace-consume entitlements. Contact your administrator for more information. [ReqId: <id>]
+
+== Test 3: BROWSE. Names are visible, data is not
+3a names from information_schema.tables        HTTP 403  [403] This API is disabled for users without the databricks-sql-access or workspace-consume entitlements. Contact your administrator for more information. [ReqId: <id>]
+   table names the service principal sees: []
+3b data with BROWSE only                       HTTP 403  [403] This API is disabled for users without the databricks-sql-access or workspace-consume entitlements. Contact your administrator for more information. [ReqId: <id>]
+
+== Test 4: ownership. An owner with no explicit grants
+   transfer ownership to the service principal: ('SUCCEEDED', '')
+4a owner, no USE CATALOG or USE SCHEMA         HTTP 403  [403] This API is disabled for users without the databricks-sql-access or workspace-consume entitlements. Contact your administrator for more information. [ReqId: <id>]
+4b owner with USE CATALOG and USE SCHEMA only  HTTP 403  [403] This API is disabled for users without the databricks-sql-access or workspace-consume entitlements. Contact your administrator for more information. [ReqId: <id>]
+4c owner changes the data (INSERT)             HTTP 403  [403] This API is disabled for users without the databricks-sql-access or workspace-consume entitlements. Contact your administrator for more information. [ReqId: <id>]
+4d owner reads a table it does not own         HTTP 403  [403] This API is disabled for users without the databricks-sql-access or workspace-consume entitlements. Contact your administrator for more information. [ReqId: <id>]
+   SHOW GRANTS on the owned table (the owner is not listed with ALL PRIVILEGES): []
+
+== Cleanup
+   REVOKE USE SCHEMA ON SCHEMA <catalog>.perm_demo ('SUCCEEDED', '')
+   REVOKE USE CATALOG ON CATALOG <catalog> ('SUCCEEDED', '')
+   transfer the owned table back: ('SUCCEEDED', '')
+   service principal deleted: HTTP 204

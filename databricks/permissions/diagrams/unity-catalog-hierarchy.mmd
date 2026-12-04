@@ -1,0 +1,15 @@
+---
+config:
+  look: handDrawn
+  theme: neutral
+---
+flowchart TB
+    M["Metastore"]
+    M --> SC["Storage credential"]
+    SC --> EL["External location"]
+    M --> OT["Connection, service credential,<br/>share, recipient, provider, clean room"]
+    M --> C["Catalog"]
+    C --> S["Schema"]
+    S --> T["Table, view, materialized view,<br/>streaming table, metric view"]
+    S --> V["Volume"]
+    S --> F["Function, registered model"]

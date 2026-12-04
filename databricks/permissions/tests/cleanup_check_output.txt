@@ -1,0 +1,10 @@
+leftover test service principals: 0
+leftover test groups: 0
+leftover test jobs: 0
+admins group members that are service principals: 0
+grants on catalog : 5 ['BROWSE', 'USE CATALOG']
+grants on schema perm_demo: 0 []
+grants on table sales: 0 []
+grants on table owned: 0 []
+grants on table sales_protected: 0 []
+grants on table created_later: 0 []
