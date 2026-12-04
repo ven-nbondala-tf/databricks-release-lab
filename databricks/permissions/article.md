@@ -31,7 +31,7 @@ An analyst opens a dashboard that reads a table.
 1. Who? The analyst is a user in the account, and a member of a group such as `analysts`. The group is what the grants are given to.
 2. What can they do here? The analyst needs a workspace entitlement. Databricks SQL access lets them use dashboards and query SQL warehouses. Consumer access covers resources the analyst already has permission to, such as shared apps and Genie Agents, but cannot view SQL warehouses.
 3. Which data? The data privileges are `USE CATALOG` on the catalog, `USE SCHEMA` on the schema and `SELECT` on the table, or the dashboard runs with credentials that have them.
-4. What can they do with the dashboard? They need `CAN VIEW` (the API calls it `CAN READ`) on the dashboard, and the dashboard needs the warehouse that its publisher's credentials grant.
+4. What can they do with the dashboard? They need `CAN VIEW` (the API calls it `CAN READ`) on the dashboard, The dashboard runs on compute through its publisher's credentials, so the analyst doesn't need their own warehouse permission to view it.
 
 We ran the same query as a test service principal and added one thing at a time. The errors, in order:
 
@@ -116,7 +116,7 @@ Entitlements decide what an identity can do in a workspace at all. The documenta
 | Allow unrestricted cluster creation | `allow-cluster-create` | Creating unrestricted clusters |
 | Allow pool creation | `allow-instance-pool-create` | Creating instance pools |
 
-Defaults for a new workspace: the `admins` group always has all of them. Under the newer behavior, which the documentation says is enforced since September 14, 2026, the `users` group has no entitlements, and you choose the entitlements when you add each user, group or service principal. A user needs at least one access entitlement to enter a workspace. Check the entitlements page for your workspace, because it still describes the older behavior in places.
+Defaults for a new workspace: the `admins` group always has all of them. Under the newer behavior, which the documentation gives September 14, 2026 as the date it is enforced for all workspaces, the `users` group has no entitlements, and you choose the entitlements when you add each user, group or service principal. A user needs at least one access entitlement to enter a workspace. Check the entitlements page for your workspace, because it still describes the older behavior in places.
 
 A workspace admin has all entitlements, and still has no data access of its own. A test service principal in the `admins` group failed with `does not have USE CATALOG on Catalog` when it had no Unity Catalog privileges, with `does not have SELECT on Table` when it had `USE CATALOG` and `USE SCHEMA`, and with `PERMISSION_DENIED: Principal '<name>' does not have MANAGE on Table '<catalog>.<schema>.<table>'.` when it tried to grant itself `SELECT`.
 
@@ -173,6 +173,22 @@ Row filters and column masks restrict rows and values for a table and add restri
 
 Workspace objects have access control lists. Each object type has its own permission levels, listed lowest to highest.
 
+| Object | Permission levels, lowest to highest, as the documentation lists them |
+|---|---|
+| Jobs | `NO PERMISSIONS`, `CAN VIEW`, `CAN MANAGE RUN`, `CAN EDIT` (Beta, only for jobs in workspace folders), `IS OWNER`, `CAN MANAGE` |
+| Lakeflow pipelines | `NO PERMISSIONS`, `CAN VIEW`, `CAN RUN`, `CAN EDIT` (Beta, only for pipelines in workspace folders), `CAN MANAGE`, `IS OWNER` |
+| Compute (clusters) | `NO PERMISSIONS`, `CAN VIEW` (Beta), `CAN ATTACH TO`, `CAN RESTART`, `CAN MANAGE` |
+| SQL warehouses | `NO PERMISSIONS`, `CAN VIEW`, `CAN MONITOR`, `CAN USE`, `IS OWNER`, `CAN MANAGE` |
+| Notebooks and files | `NO PERMISSIONS`, `CAN VIEW`, `CAN RUN`, `CAN EDIT`, `CAN MANAGE` |
+| Folders | `NO PERMISSIONS`, `CAN VIEW`, `CAN EDIT`, `CAN RUN`, `CAN MANAGE` |
+| Dashboards | `NO PERMISSIONS`, `CAN VIEW` (the API calls it `CAN READ`), `CAN RUN`, `CAN EDIT`, `CAN MANAGE` |
+| Genie Agents | `NO PERMISSIONS`, `CAN VIEW`, `CAN RUN`, `CAN EDIT`, `CAN MANAGE` (`CAN VIEW` and `CAN RUN` grant the same abilities) |
+| Alerts | `NO PERMISSIONS`, `CAN RUN`, `CAN MANAGE` |
+| Queries | `NO PERMISSIONS`, `CAN VIEW`, `CAN RUN`, `CAN EDIT`, `CAN MANAGE` |
+| Secret scopes | `READ`, `WRITE`, `MANAGE` |
+
+Pipelines list `IS OWNER` after `CAN MANAGE`, while jobs and SQL warehouses list it before. The documentation shows the same abilities for `IS OWNER` and `CAN MANAGE` in the jobs table, and a job has only one owner.
+
 [image: workspace-permissions-cheat-sheet.png | Caption: Permission levels for workspace objects, lowest to highest, as the documentation lists them. | Alt: A table with one row for each object type and its permission levels in order. For example, jobs go from no permissions through can view, can manage run, can edit, is owner and can manage, and SQL warehouses go from no permissions through can view, can monitor, can use and is owner to can manage.]
 
 - Admins and the creator of an object get `CAN MANAGE`. The creator of a job gets `IS OWNER`.
@@ -198,7 +214,7 @@ A published dashboard has two credential options. With Share data permissions (t
 
 ### Warehouses, Genie and queries
 
-- Access to a SQL warehouse (`CAN USE`) and access to a table are separate. You need both.
+- Access to a SQL warehouse (`CAN USE`) and access to a table are separate. To run your own queries you need both. A published dashboard runs on compute through its publisher's credentials.
 - A Genie Agent uses two credentials: the compute of the author who configured it, and the end user's own Unity Catalog identity for data. A question about data the user cannot read returns an empty response.
 - In the new SQL editor the viewer's credential runs a query. Legacy alerts and jobs can use the owner's credential.
 
