@@ -200,7 +200,7 @@ ABAC. Attribute-based access control policies are created with `CREATE POLICY` a
 
 ## Layer 4: Workspace object permissions
 
-Workspace objects have access control lists. Each table lists the levels as the access control lists page orders them, lowest to highest. Every object except secret scopes also has `NO PERMISSIONS` as its first level. Workspace admins have `CAN MANAGE` on all objects in their workspace, and users have `CAN MANAGE` on the objects they create. "Objects in a folder inherit all permissions settings of that folder": for example, a user with `CAN RUN` on a folder has `CAN RUN` on the alerts in it. The docs add that account group membership will also affect workspace object permissions in an upcoming release.
+Workspace objects have access control lists. Each table lists the levels as the access control lists page orders them, lowest to highest, except jobs and SQL warehouses. For those two I list the levels in the order the Permissions dialog in my workspace shows them, and I say where it differs from the docs. Every object except secret scopes also has `NO PERMISSIONS` as its first level. Workspace admins have `CAN MANAGE` on all objects in their workspace, and users have `CAN MANAGE` on the objects they create. "Objects in a folder inherit all permissions settings of that folder": for example, a user with `CAN RUN` on a folder has `CAN RUN` on the alerts in it. The docs add that account group membership will also affect workspace object permissions in an upcoming release.
 
 ### Jobs
 
@@ -208,11 +208,10 @@ Workspace objects have access control lists. Each table lists the levels as the 
 |---|---|
 | `CAN VIEW` | View job details and settings; view results |
 | `CAN MANAGE RUN` | Adds: view Spark UI and logs of a job run; run now; run now with different parameters; cancel run |
-| `CAN EDIT` | Adds: edit job settings |
-| `IS OWNER` | Adds: delete job; modify permissions |
-| `CAN MANAGE` | Same abilities as `IS OWNER` in the matrix |
+| `CAN MANAGE` | Adds: delete job; modify permissions |
+| `IS OWNER` | Same abilities as `CAN MANAGE` in the matrix |
 
-`CAN EDIT` is in Beta and only for jobs in workspace folders, with the Jobs & Pipelines in folders preview enabled. The creator of a job has `IS OWNER`, a job has one owner, and a group cannot be the owner. In the matrix `IS OWNER` and `CAN MANAGE` have the same abilities.
+The dropdown in the Job details panel ("Edit permissions") shows exactly these four levels, in this order: Can View, Can Manage Run, Can Manage, Is Owner. The docs matrix orders them `CAN VIEW`, `CAN MANAGE RUN`, `CAN EDIT`, `IS OWNER`, `CAN MANAGE`, so `IS OWNER` comes before `CAN MANAGE` there and after it in the dialog. `CAN EDIT` ("Adds: edit job settings") is in Beta, only for jobs in workspace folders with the Jobs & Pipelines in folders preview enabled, and it was not in my dialog. The creator of a job has `IS OWNER`, a job has one owner, and a group cannot be the owner.
 
 I tested one level. A service principal with `CAN VIEW` on a job could read its settings (HTTP 200 on `GET /api/2.2/jobs/get`), and `POST /api/2.2/jobs/run-now` returned HTTP 403: `User <id> does not have Manage Run or Owner or Admin permissions on job <id>`. `CAN VIEW` shows a job. It does not run it.
 
@@ -220,13 +219,13 @@ I tested one level. A service principal with `CAN VIEW` on a job could read its 
 
 | Level | What it allows |
 |---|---|
-| `CAN VIEW` | View warehouse details; view warehouse queries; view warehouse monitoring tab |
-| `CAN MONITOR` | Adds: start the warehouse; run queries (also has view details, queries, monitoring tab) |
-| `CAN USE` | Start the warehouse; view warehouse details; run queries. No "view warehouse queries" and no "view monitoring tab" in the matrix |
-| `IS OWNER` | Adds: stop the warehouse; delete the warehouse; edit the warehouse; modify permissions (also view queries and monitoring tab) |
-| `CAN MANAGE` | Same abilities as `IS OWNER` in the matrix |
+| `CAN USE` | Start the warehouse; view warehouse details; run queries. It cannot view warehouse queries or the monitoring tab |
+| `CAN VIEW` | View warehouse details; view warehouse queries; view the monitoring tab |
+| `CAN MONITOR` | Adds: start the warehouse; run queries |
+| `CAN MANAGE` | Adds: stop, delete and edit the warehouse; modify permissions |
+| `IS OWNER` | Same abilities as `CAN MANAGE` in the matrix |
 
-The docs give no release label for these levels. `IS OWNER` and `CAN MANAGE` have the same abilities in the matrix.
+The permission dropdown in my workspace shows Can use, Can view, Can monitor and Can manage, in that order, and a Remove option. It did not show `IS OWNER`. The docs matrix orders the levels `CAN VIEW`, `CAN MONITOR`, `CAN USE`, `IS OWNER`, `CAN MANAGE`. The docs give no release label for these levels.
 
 ### Dashboards
 
