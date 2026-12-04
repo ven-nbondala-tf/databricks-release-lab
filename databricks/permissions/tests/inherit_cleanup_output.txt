@@ -1,0 +1,6 @@
+revoke: ('SUCCEEDED', '')
+service principal deleted: 204
+grants on the schema now: 0
+grants on the table now: 0
+grants on the catalog now: 5 (5 before)
+leftover service principals: 0
