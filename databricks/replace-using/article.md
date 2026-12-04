@@ -11,9 +11,6 @@ Tags: Databricks, Data Engineering, Delta Lake, Streaming, Lakeflow
 
 Some source systems send a full snapshot for one slice of your data at a time: all products of one store, all orders of one day, all rows of one customer. You want the target table to take that slice as the new truth and leave every other slice alone. Databricks REPLACE USING flows do this in one statement, and they became generally available on December 1, 2026. This guide builds a store inventory table that reads snapshot files from a volume, tests what happens to a missing row, a late snapshot and a duplicate, and compares the result with a hand-written MERGE and with AUTO CDC. The complete code for this guide is on GitHub: [databricks/replace-using](https://github.com/ven-nbondala-tf/databricks-release-lab/tree/main/databricks/replace-using).
 
-[VIDEO: add the YouTube link here]
-Caption: A short walkthrough of REPLACE USING flows.
-
 ## What are REPLACE USING flows
 
 A REPLACE USING flow reads a stream of partial snapshots and replaces the rows in the target that match the key columns of each incoming snapshot. It leaves the rest of the table unchanged.
@@ -71,19 +68,9 @@ FROM STREAM read_files('/Volumes/<catalog>/replace_demo/snapshots/replace/', for
 
 Upload the next file to the same folder and run the same statement again. The streaming table reads only the new files.
 
-```sql
-CREATE OR REFRESH STREAMING TABLE <catalog>.replace_demo.inventory
-FLOW REPLACE USING (store_id) SEQUENCE BY snapshot_date BY NAME
-SELECT store_id,
-       product_id,
-       CAST(quantity AS INT) AS quantity,
-       CAST(snapshot_date AS DATE) AS snapshot_date
-FROM STREAM read_files('/Volumes/<catalog>/replace_demo/snapshots/replace/', format => 'csv', header => true);
-```
-
 **Step 4: The same flow in a pipeline**
 
-In a Lakeflow pipeline, the same flow reads from another streaming table. The SQL is the same, and the Python version uses the `replace_using` and `sequence_by` arguments, as the documentation shows:
+In a Lakeflow pipeline, the same flow reads from another streaming table. The SQL is the same. The Python version below uses the `replace_using` and `sequence_by` arguments (from the documentation; this guide tested the SQL version):
 
 ```python
 from pyspark import pipelines as dp
@@ -149,7 +136,7 @@ Then use `SEQUENCE BY snapshot_seq` in the flow.
 
 ## REPLACE USING, AUTO CDC or MERGE?
 
-The same five steps ran with AUTO CDC in a pipeline (`KEYS (store_id, product_id)`, `SEQUENCE BY snapshot_date`) and with MERGE. The results differ exactly where the sources of the data differ.
+The same five steps ran with AUTO CDC in a pipeline (`KEYS (store_id, product_id)`, `SEQUENCE BY snapshot_date`) and with MERGE. The results differ in how each approach handles a missing row, a late snapshot and a repeated sequence.
 
 | Case | REPLACE USING | AUTO CDC | MERGE (complete) | MERGE (naive) |
 |---|---|---|---|---|
@@ -169,17 +156,18 @@ When the guard filters a late snapshot out of the source, every row of its store
 
 | | Broken | Fixed |
 |---|---|---|
-| Delete condition | `WHEN NOT MATCHED BY SOURCE AND t.store_id IN ('S1') THEN DELETE` | `WHEN NOT MATCHED BY SOURCE AND t.store_id IN ('S1') AND t.snapshot_date < DATE'2026-11-30' THEN DELETE` |
-| When the late snapshot (2026-11-30) arrives | The guard removes the snapshot from the source, so every S1 row counts as missing and is deleted. S1 goes from 4 rows to 0 | No S1 row is older than 2026-11-30, so nothing is deleted. S1 keeps its 4 rows |
+| Delete condition | `WHEN NOT MATCHED BY SOURCE AND t.store_id IN ('S1') THEN DELETE` | `WHEN NOT MATCHED BY SOURCE AND t.store_id IN ('S1') AND t.snapshot_date < :snapshot_date THEN DELETE` |
+| When the late snapshot (2026-11-30) arrives | The guard removes the snapshot from the source, so every S1 row counts as missing and is deleted. S1 goes from 4 rows to 0 | `:snapshot_date` is 2026-11-30, and no S1 row is older than that, so nothing is deleted. S1 keeps its 4 rows |
 
-The extra condition limits the delete to rows that are older than the snapshot.
+The extra condition limits the delete to rows that are older than the snapshot. `:snapshot_date` is the incoming snapshot's date, passed in for each run, together with the store.
 
 Use REPLACE USING when each snapshot is a full picture of one key. Use AUTO CDC when your source is a feed of row changes. Use MERGE when the rules are specific to your data.
 
 ## Things to know
 
-- **Missing rows are removed.** A new snapshot for a key replaces every row stored for that key, so a product that is missing from the snapshot is deleted. Send full snapshots for a key, not partial ones.
+- **Missing rows are removed.** A new snapshot for a key replaces every row stored for that key, so a product that is missing from the snapshot is deleted. Each snapshot must hold every row for its key. The docs call them partial snapshots because each one covers only part of the table.
 - **Use a strictly increasing sequence.** Rows with the same key and the same sequence are appended, which creates duplicates. Use a timestamp or a version that changes with every snapshot of a key.
+- **A string sequence column works, but strings sort alphabetically.** A string sequence worked in the test. Use a format that sorts correctly, such as zero-padded dates (`2026-12-03`, not `2026-12-3`) and single-letter suffixes (`-a`, `-b`).
 - **Use a non-null sequence.** The documentation says a null sequence can lead to undefined behavior.
 - **Exactly one SEQUENCE BY column and BY NAME.** The flow takes one sequence column, and `BY NAME` is required.
 - **Keys cannot be MAP or VARIANT.** The query cannot contain aggregations, ORDER BY or window functions.
@@ -198,7 +186,7 @@ Use REPLACE USING when each snapshot is a full picture of one key. Use AUTO CDC 
 
 ## Summary
 
-A REPLACE USING flow replaces the rows that match the key of each incoming snapshot, ignores snapshots that are older than the stored one, and leaves other keys alone. The main point is that it replaces the whole key group, so a row that is missing from a newer snapshot is deleted, and a repeated sequence value creates duplicates. Use it when your source sends full snapshots for one slice at a time.
+A REPLACE USING flow replaces the rows that match the key of each incoming snapshot, ignores snapshots that are older than the stored one, and leaves other keys alone. It replaces the whole key group, so a row missing from a newer snapshot is deleted, and a repeated sequence value creates duplicates. Use it when your source sends full snapshots for one slice at a time.
 
 Which of your tables are reloaded one slice at a time today?
 
