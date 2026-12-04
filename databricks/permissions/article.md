@@ -154,7 +154,7 @@ Some securables sit outside the catalog tree and have their own privileges. The 
 
 ## Layer 4: Workspace object permissions
 
-Workspace objects have access control lists. Jobs and SQL warehouses are in the order the Permissions dialog shows them, with its labels. That order is not always lowest to highest: the warehouse dialog shows Can use, Can view, Can monitor and Can manage, while the docs rank `CAN USE` above both `CAN VIEW` and `CAN MONITOR`. The warehouse dialog also has no Is Owner, which the docs list. The other object types are in one matrix in the order of the [access control lists page](https://learn.microsoft.com/en-us/azure/databricks/security/auth/access-control/). Objects also have `NO PERMISSIONS` as their first level.
+Workspace objects have access control lists. Jobs and SQL warehouses are in the order the Permissions dialog shows them, with its labels. That order is not always lowest to highest: the warehouse dialog shows Can use, Can view, Can monitor and Can manage, while the docs rank `CAN USE` above both `CAN VIEW` and `CAN MONITOR`. The warehouse dialog also has no Is Owner, which the docs list. The other object types are in one matrix in the order of the [access control lists page](https://learn.microsoft.com/en-us/azure/databricks/security/auth/access-control/). Every object type except secret scopes also has `NO PERMISSIONS` as its first level.
 
 Workspace admins have `CAN MANAGE` on all objects in their workspace, and users have `CAN MANAGE` on the objects they create. "Objects in a folder inherit all permissions settings of that folder": a user with `CAN RUN` on a folder has `CAN RUN` on the alerts in it, which is the example the docs give. Jobs and pipelines in workspace folders need the Jobs & Pipelines in folders preview, and `CAN EDIT` on them is Beta.
 
@@ -186,7 +186,6 @@ Notes on the matrix:
 - For a Genie Agent, `CAN VIEW` and `CAN RUN` grant the same abilities.
 - `CAN VIEW` on compute is Beta and needs the "Can view compute permission" preview.
 - Folders list `CAN EDIT` before `CAN RUN` in the docs.
-- Secret scopes have no `NO PERMISSIONS` level.
 
 ## Putting it together: one request, four questions
 
@@ -211,7 +210,7 @@ The permission on the warehouse sits between the entitlement and the data. I cou
 
 ### Genie Agents
 
-A Genie Agent uses two credentials: the compute of the author who configured it, and the end user's own Unity Catalog identity for data. A question about data the user cannot read returns an empty response.
+A Genie Agent uses two credentials: the compute of the author who configured it, and the end user's own Unity Catalog identity for data. A question about data the user cannot read returns an empty response. I did not test Genie Agents.
 
 ### A job runs as an identity, not as the person who starts it
 
@@ -275,3 +274,10 @@ Which layer causes most of your permission errors?
 - [Access control lists](https://learn.microsoft.com/en-us/azure/databricks/security/auth/access-control/)
 - [Jobs privileges and run as](https://learn.microsoft.com/en-us/azure/databricks/jobs/privileges)
 - [Share a dashboard](https://learn.microsoft.com/en-us/azure/databricks/dashboards/share/)
+- [Unity Catalog permissions concepts](https://learn.microsoft.com/en-us/azure/databricks/data-governance/unity-catalog/access-control/permissions-concepts)
+- [Workspace entitlements migration](https://learn.microsoft.com/en-us/azure/databricks/security/auth/system-group-entitlements-migration)
+- [Groups](https://learn.microsoft.com/en-us/azure/databricks/admin/users-groups/groups)
+- [Set up Genie Agents](https://learn.microsoft.com/en-us/azure/databricks/genie-agents/set-up)
+- [Queries](https://learn.microsoft.com/en-us/azure/databricks/sql/user/queries/)
+- [Manage alerts](https://learn.microsoft.com/en-us/azure/databricks/sql/user/alerts/manage)
+- [Lakeflow pipeline permissions](https://learn.microsoft.com/en-us/azure/databricks/ldp/privileges)
