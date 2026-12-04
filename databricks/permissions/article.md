@@ -13,7 +13,7 @@ Every request in Databricks passes four layers of permissions, and each layer ha
 
 ## The four layers at a glance
 
-A "no" at any layer stops the request, and the error tells you which layer said no.
+A "no" at any layer stops the request, and the error usually tells you which layer said no.
 
 [IMAGE: layers-at-a-glance.png | Alt: A table with four rows, one for each layer. It lists the question each layer answers and where you set it in the workspace. | Caption: The four layers, the question each one answers and where you set it.]
 
@@ -142,8 +142,6 @@ Some securables sit outside the catalog tree and have their own privileges. The 
 
 **Ownership.** Every securable has an owner, and the principal that creates an object becomes its owner. Ownership does not inherit downward. An owner can do everything on the object without an explicit grant, and `SHOW GRANTS` does not list it: for a table I made a service principal the owner of, `SHOW GRANTS ON TABLE` returned nothing. The owner still needed `USE CATALOG` and `USE SCHEMA`. Without them it got `does not have USE CATALOG on Catalog`. With those two only, it could `SELECT` and `INSERT` on its own table and could not read a table it does not own (`does not have SELECT on Table`). The docs disagree with themselves here. The row "Requires usage privileges" in the permissions concepts table says "No" for the owner, and the sentence after the table says owners and users with `MANAGE` "need the appropriate usage privileges on the object's parent containers, but not on the object itself". My test agrees with the sentence.
 
-**`ALL PRIVILEGES`.** "ALL PRIVILEGES does not include the EXTERNAL USE SCHEMA, EXTERNAL USE LOCATION, MANAGE, or READ METADATA privileges."
-
 **`MANAGE`.** It lets you manage privileges on an object, transfer its ownership and delete it without being the owner. "Users with MANAGE are not automatically granted all privileges on the object", although they "can explicitly grant themselves these privileges". I tested the other side: a workspace admin without `MANAGE` could not grant itself `SELECT`.
 
 **`BROWSE`.** It lets you see that an object exists and read its basic metadata, with no data access. It needs a request that asks for it. In the REST API, listing the tables as a principal with only `BROWSE` failed with HTTP 403 `PERMISSION_DENIED ... does not have USE CATALOG` until the request used `include_browse=true`. Then it returned the four table names, and one table showed its 3 columns with `browse_only: true`. A SQL query on `information_schema.tables` with only `BROWSE` failed with `does not have USE CATALOG on Catalog`, and with `BROWSE`, `USE CATALOG` and `USE SCHEMA` but no `SELECT` the data query failed with `does not have SELECT on Table`.
@@ -156,7 +154,7 @@ Some securables sit outside the catalog tree and have their own privileges. The 
 
 ## Layer 4: Workspace object permissions
 
-Workspace objects have access control lists. Jobs and SQL warehouses are in the order the Permissions dialog shows them, with its labels. That order is not always lowest to highest: the warehouse dialog shows Can use, Can view, Can monitor and Can manage, while the docs rank `CAN USE` above both `CAN VIEW` and `CAN MONITOR`. The warehouse dialog also has no Is Owner, which the docs list. The other object types are in one matrix in the order of the [access control lists page](https://learn.microsoft.com/en-us/azure/databricks/security/auth/access-control/). Every object except secret scopes also has `NO PERMISSIONS` as its first level.
+Workspace objects have access control lists. Jobs and SQL warehouses are in the order the Permissions dialog shows them, with its labels. That order is not always lowest to highest: the warehouse dialog shows Can use, Can view, Can monitor and Can manage, while the docs rank `CAN USE` above both `CAN VIEW` and `CAN MONITOR`. The warehouse dialog also has no Is Owner, which the docs list. The other object types are in one matrix in the order of the [access control lists page](https://learn.microsoft.com/en-us/azure/databricks/security/auth/access-control/). Objects also have `NO PERMISSIONS` as their first level.
 
 Workspace admins have `CAN MANAGE` on all objects in their workspace, and users have `CAN MANAGE` on the objects they create. "Objects in a folder inherit all permissions settings of that folder": a user with `CAN RUN` on a folder has `CAN RUN` on the alerts in it, which is the example the docs give. Jobs and pipelines in workspace folders need the Jobs & Pipelines in folders preview, and `CAN EDIT` on them is Beta.
 
@@ -164,7 +162,7 @@ Who can change the owner depends on the object, and the docs are specific. Jobs:
 
 ### Jobs
 
-The job dialog shows Can View, Can Manage Run, Can Manage and Is Owner. `CAN EDIT` (Beta) is available only for jobs in workspace folders, when the Jobs & Pipelines in folders preview is enabled. My test job was created through the API and was not in a workspace folder, and the dialog did not show `CAN EDIT`.
+The job dialog shows Can View, Can Manage Run, Can Manage and Is Owner. `CAN EDIT` (Beta) is available only for jobs in workspace folders, when the Jobs & Pipelines in folders preview is enabled. My test job was created through the API without a folder path, and the dialog did not show `CAN EDIT`.
 
 [IMAGE: l4-jobs.png | Alt: A table of the Jobs permission levels in the order of the Permissions dialog in my workspace: CAN VIEW, CAN MANAGE RUN, CAN MANAGE, IS OWNER. Each level has a one line description of what it allows. | Caption: Jobs: permission levels in the order of the Permissions dialog in my workspace.]
 
@@ -197,7 +195,7 @@ An analyst opens a dashboard that reads a table.
 1. Who? The analyst is a user in the account and a member of a group such as `analysts`. The group is what the grants are given to (layer 1 tables).
 2. What can they do here? The analyst needs a workspace entitlement. Databricks SQL access lets them use dashboards and query SQL warehouses, and Consumer access covers resources they already have permission to (layer 2 table).
 3. Which data? The data privileges are `USE CATALOG` on the catalog, `USE SCHEMA` on the schema and `SELECT` on the table, directly or inherited (layer 3 tables).
-4. What can they do with the dashboard? They need `CAN VIEW` (the API calls it `CAN READ`) on the dashboard (layer 4 table). The dashboard runs on compute through its publisher's credentials, so the analyst doesn't need their own warehouse permission to view it.
+4. What can they do with the dashboard? They need `CAN VIEW` (the API calls it `CAN READ`) on the dashboard (layer 4 matrix). The dashboard runs on compute through its publisher's credentials, so the analyst doesn't need their own warehouse permission to view it.
 
 I ran the same query as a test service principal and added one thing at a time. The errors, in order:
 
@@ -262,7 +260,7 @@ Check the layers in this order.
 
 ## Summary
 
-Every Databricks request passes four layers: identity, entitlements, Unity Catalog privileges and object permissions. A no at any layer stops it, and the error names the layer. Check them in order, and give a job or dashboard the privileges of the identity that runs it.
+Every Databricks request passes four layers: identity, entitlements, Unity Catalog privileges and object permissions. A no at any layer stops it, and the error usually names the layer. Check them in order, and give a job or dashboard the privileges of the identity that runs it.
 
 Which layer causes most of your permission errors?
 
