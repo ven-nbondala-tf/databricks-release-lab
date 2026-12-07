@@ -1,0 +1,15 @@
+---
+config:
+  look: handDrawn
+  theme: neutral
+---
+flowchart TB
+    subgraph OLD["Before: four parts"]
+        direction LR
+        A1["App"] --> K["Kafka or Event Hubs<br/>topic, brokers, retention"] --> J["Streaming job<br/>checkpoints, retries"] --> T1["Delta table"]
+    end
+    subgraph NEW["With Zerobus: one API call"]
+        direction LR
+        A2["App"] --> Z["Zerobus Ingest<br/>durable, then acknowledged"] --> T2["Delta table<br/>queryable in seconds"]
+    end
+    OLD ~~~ NEW

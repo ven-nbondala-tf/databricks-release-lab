@@ -1,0 +1,14 @@
+== system.lakeflow.zerobus_stream: streams by protocol and format (this workspace): SUCCEEDED 
+   [None, None, '71']
+   ['GRPC', 'JSON', '55']
+   ['GRPC', 'PROTOBUF', '13']
+   ['HTTP', 'JSON', '3']
+== system.lakeflow.zerobus_ingest: committed records by table: SUCCEEDED 
+   ['<catalog>.zerobus_demo.order_events', '75', '26702', '3845106']
+   ['<catalog>.zerobus_demo.probe_events', '1', '1', '44']
+== system.billing.usage: Lakeflow Connect usage (billing_origin_product = 'LAKEFLOW_CONNECT'), last 7 days: SUCCEEDED 
+   ['2026-11-30', 'PREMIUM_JOBS_SERVERLESS_COMPUTE_US_EAST_OHIO', 'GRPC', 'DBU', '0.0005']
+   ['2026-11-30', 'PREMIUM_JOBS_SERVERLESS_COMPUTE_US_EAST_OHIO', 'HTTP', 'DBU', '0.0000']
+== aggregated by request type (query in screenshots/usage-result.html)
+   ['2026-11-30', 'GRPC', 'DBU', 'PROCESSED_GB', '0.000511', '4']
+   ['2026-11-30', 'HTTP', 'DBU', 'PROCESSED_GB', '0.000001', '3']

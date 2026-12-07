@@ -1,0 +1,5 @@
+08-predictive-optimization: SUCCEEDED 
+operation_type | operation_status | operations | dbus
+ANALYZE | SUCCESSFUL | 108 | 6.6579
+CLUSTERING | SUCCESSFUL | 1 | 0.2133
+DATA_SKIPPING_COLUMN_SELECTION | SUCCESSFUL | 1 | 0.1442

@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;padding:28px;background:#F7F5F0;font-family:Inter,Helvetica,Arial,sans-serif;color:#1E2329;width:1120px}
+pre{background:#1E2329;color:#E8E6E1;border-radius:10px;padding:16px 20px;font:14px/1.45 ui-monospace,Menlo,monospace;margin:0 0 16px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #D9D5CC;font-size:14px}
+th{background:#ECE9E2;text-align:left;padding:8px 12px}td{padding:8px 12px;border-top:1px solid #E5E2DA;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+</style></head><body><pre>-- Clean-up candidates: large tables that no lineage record shows as a source in the last 90 days.
+-- System tables have no &quot;last accessed&quot; column, so this uses table lineage as a stand-in.
+-- Lineage covers reads from Databricks compute only, so check an owner before you drop anything.
+WITH latest AS (
+  SELECT catalog_name, schema_name, table_name, table_owner, active_bytes
+  FROM system.storage.table_metrics_history
+  WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM system.storage.table_metrics_history)
+    AND table_dropped_time IS NULL
+),
+reads AS (
+  SELECT source_table_catalog AS catalog_name, source_table_schema AS schema_name, source_table_name AS table_name,
+         MAX(event_time) AS last_read
+  FROM system.access.table_lineage
+  WHERE source_table_full_name IS NOT NULL AND event_time &gt;= date_sub(current_date(), 90)
+  GROUP BY 1, 2, 3
+)
+SELECT CONCAT_WS(&#x27;.&#x27;, l.catalog_name, l.schema_name, l.table_name) AS table, l.table_owner,
+       ROUND(l.active_bytes / 1e6, 2) AS active_mb, r.last_read
+FROM latest l LEFT JOIN reads r USING (catalog_name, schema_name, table_name)
+WHERE r.last_read IS NULL
+ORDER BY l.active_bytes DESC
+LIMIT 10;</pre><table><tr><th>table</th><th>table_owner</th><th>active_mb</th><th>last_read</th></tr><tr><td><catalog>.cost_demo.orders_by_customer</td><td>&lt;email&gt;</td><td>0.42</td><td></td></tr><tr><td>workspace.default.spend_by_customer</td><td>&lt;email&gt;</td><td>0.0</td><td></td></tr><tr><td><catalog>.tags_demo.orders_derived</td><td>&lt;email&gt;</td><td>0.0</td><td></td></tr><tr><td><catalog>.tags_demo.customers</td><td>&lt;email&gt;</td><td>0.0</td><td></td></tr></table></body></html>

@@ -1,0 +1,4 @@
+03-table-readers: SUCCEEDED 
+entity_type | reads | last_read
+not attributed | 85 | 2026-11-30T06:38:26.734Z
+PIPELINE | 6 | 2026-11-30T06:37:53.252Z

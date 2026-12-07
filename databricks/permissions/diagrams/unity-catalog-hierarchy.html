@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><title>uc</title>
+<style>body{margin:0;padding:30px;background:#F7F5F0}</style></head><body>
+<pre class="mermaid">
+---
+config:
+  look: handDrawn
+  theme: neutral
+---
+flowchart TB
+    M["Metastore"]
+    M --> SC["Storage credential"]
+    SC --> EL["External location"]
+    M --> OT["Connection, service credential,<br/>share, recipient, provider, clean room"]
+    M --> C["Catalog"]
+    C --> S["Schema"]
+    S --> T["Table, view, materialized view,<br/>streaming table, metric view"]
+    S --> V["Volume"]
+    S --> F["Function, registered model"]
+</pre>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:true});
+</script></body></html>

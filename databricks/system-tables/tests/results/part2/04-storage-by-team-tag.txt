@@ -1,0 +1,3 @@
+04-storage-by-team-tag: SUCCEEDED 
+team | tables | active_mb
+untagged | 40 | 0.92

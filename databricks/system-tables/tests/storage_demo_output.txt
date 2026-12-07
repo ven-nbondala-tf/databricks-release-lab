@@ -1,0 +1,17 @@
+SUCCEEDED  CREATE SCHEMA IF NOT EXISTS <catalog>.storage_demo 
+SUCCEEDED  CREATE OR REPLACE TABLE <catalog>.storage_demo.events_big AS SELECT id, id % 997 AS customer_id, C 
+SUCCEEDED  ALTER TABLE <catalog>.storage_demo.events_big SET TAGS ('team' = 'growth') 
+SUCCEEDED  CREATE OR REPLACE TABLE <catalog>.storage_demo.orders_small AS SELECT id, id % 997 AS customer_id, 
+SUCCEEDED  ALTER TABLE <catalog>.storage_demo.orders_small SET TAGS ('team' = 'finance') 
+SUCCEEDED  CREATE OR REPLACE TABLE <catalog>.storage_demo.stale_export AS SELECT id, id % 997 AS customer_id, 
+SUCCEEDED  ALTER TABLE <catalog>.storage_demo.stale_export SET TAGS ('team' = 'growth') 
+SUCCEEDED  CREATE OR REPLACE TABLE <catalog>.storage_demo.vacuum_test AS SELECT id, uuid() AS note FROM range 
+SUCCEEDED  ALTER TABLE <catalog>.storage_demo.vacuum_test SET TAGS ('team' = 'platform') 
+SUCCEEDED  INSERT OVERWRITE <catalog>.storage_demo.vacuum_test SELECT id, uuid() AS note FROM range(400000) 
+SUCCEEDED  INSERT OVERWRITE <catalog>.storage_demo.vacuum_test SELECT id, uuid() AS note FROM range(400000) 
+SUCCEEDED  INSERT OVERWRITE <catalog>.storage_demo.vacuum_test SELECT id, uuid() AS note FROM range(400000) 
+SUCCEEDED  INSERT OVERWRITE <catalog>.storage_demo.vacuum_test SELECT id, uuid() AS note FROM range(400000) 
+SUCCEEDED  ALTER TABLE <catalog>.storage_demo.vacuum_test SET TBLPROPERTIES ('delta.deletedFileRetentionDurat 
+before VACUUM {'numFiles': '8', 'sizeInBytes': '7405015'}
+SUCCEEDED  VACUUM <catalog>.storage_demo.vacuum_test 
+after VACUUM {'numFiles': '8', 'sizeInBytes': '7405015'}

@@ -1,0 +1,7 @@
+SUCCEEDED  CREATE SCHEMA IF NOT EXISTS <catalog>.zerobus_demo
+SUCCEEDED  DROP VIEW IF EXISTS <catalog>.zerobus_demo.order_events_deduped
+SUCCEEDED  DROP MATERIALIZED VIEW IF EXISTS <catalog>.zerobus_demo.order_events_dedup
+SUCCEEDED  DROP TABLE IF EXISTS <catalog>.zerobus_demo.order_events
+SUCCEEDED  CREATE TABLE <catalog>.zerobus_demo.order_events (
+grant on the table: SUCCEEDED 
+service principal ready: zerobus-demo-sp (ids saved in tests/.sp.json)

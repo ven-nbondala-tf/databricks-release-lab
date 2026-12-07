@@ -1,0 +1,23 @@
+
+after step4_S2_2026-12-03_a.csv: refresh SUCCEEDED 
+-- inventory_equal (SUCCEEDED) 
+store_id | product_id | quantity | snapshot_date
+S2 | P1 | 31 | 2026-12-03
+S2 | P2 | 46 | 2026-12-03
+S2 | P3 | 21 | 2026-12-03
+S2 | P4 | 36 | 2026-12-03
+S2 | P5 | 6 | 2026-12-03
+
+after step4_S2_2026-12-03_b.csv: refresh SUCCEEDED 
+-- inventory_equal (SUCCEEDED) 
+store_id | product_id | quantity | snapshot_date
+S2 | P1 | 31 | 2026-12-03
+S2 | P1 | 77 | 2026-12-03
+S2 | P2 | 46 | 2026-12-03
+S2 | P2 | 77 | 2026-12-03
+S2 | P3 | 21 | 2026-12-03
+S2 | P3 | 77 | 2026-12-03
+S2 | P4 | 36 | 2026-12-03
+S2 | P4 | 77 | 2026-12-03
+S2 | P5 | 6 | 2026-12-03
+S2 | P5 | 77 | 2026-12-03

@@ -1,0 +1,36 @@
+
+inventory_seq_timestamp: after step4_S2_2026-12-03_a.csv: refresh SUCCEEDED 
+-- inventory_seq_timestamp (SUCCEEDED) 
+store_id | product_id | quantity | snapshot_date | snapshot_seq
+S2 | P1 | 31 | 2026-12-03 | 2026-12-03T07:06:52.000Z
+S2 | P2 | 46 | 2026-12-03 | 2026-12-03T07:06:52.000Z
+S2 | P3 | 21 | 2026-12-03 | 2026-12-03T07:06:52.000Z
+S2 | P4 | 36 | 2026-12-03 | 2026-12-03T07:06:52.000Z
+S2 | P5 | 6 | 2026-12-03 | 2026-12-03T07:06:52.000Z
+
+inventory_seq_timestamp: after step4_S2_2026-12-03_b.csv: refresh SUCCEEDED 
+-- inventory_seq_timestamp (SUCCEEDED) 
+store_id | product_id | quantity | snapshot_date | snapshot_seq
+S2 | P1 | 77 | 2026-12-03 | 2026-12-03T07:07:44.000Z
+S2 | P2 | 77 | 2026-12-03 | 2026-12-03T07:07:44.000Z
+S2 | P3 | 77 | 2026-12-03 | 2026-12-03T07:07:44.000Z
+S2 | P4 | 77 | 2026-12-03 | 2026-12-03T07:07:44.000Z
+S2 | P5 | 77 | 2026-12-03 | 2026-12-03T07:07:44.000Z
+
+inventory_seq_date_file: after step4_S2_2026-12-03_a.csv: refresh SUCCEEDED 
+-- inventory_seq_date_file (SUCCEEDED) 
+store_id | product_id | quantity | snapshot_date | snapshot_seq
+S2 | P1 | 31 | 2026-12-03 | 2026-12-03-a
+S2 | P2 | 46 | 2026-12-03 | 2026-12-03-a
+S2 | P3 | 21 | 2026-12-03 | 2026-12-03-a
+S2 | P4 | 36 | 2026-12-03 | 2026-12-03-a
+S2 | P5 | 6 | 2026-12-03 | 2026-12-03-a
+
+inventory_seq_date_file: after step4_S2_2026-12-03_b.csv: refresh SUCCEEDED 
+-- inventory_seq_date_file (SUCCEEDED) 
+store_id | product_id | quantity | snapshot_date | snapshot_seq
+S2 | P1 | 77 | 2026-12-03 | 2026-12-03-b
+S2 | P2 | 77 | 2026-12-03 | 2026-12-03-b
+S2 | P3 | 77 | 2026-12-03 | 2026-12-03-b
+S2 | P4 | 77 | 2026-12-03 | 2026-12-03-b
+S2 | P5 | 77 | 2026-12-03 | 2026-12-03-b

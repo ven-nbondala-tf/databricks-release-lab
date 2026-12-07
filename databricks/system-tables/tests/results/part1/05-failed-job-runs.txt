@@ -1,0 +1,12 @@
+05-failed-job-runs: SUCCEEDED 
+job | started | result_state | termination_code | minutes
+serverless-cost-advisor-refresh | 2026-11-27T18:43:44.799Z | ERROR | RUN_EXECUTION_ERROR | 6.2
+ | 2026-11-17T05:56:23.663Z | ERROR | INVALID_RUN_CONFIGURATION | 0.0
+sp_serverless_probe | 2026-11-17T05:56:00.156Z | ERROR | INVALID_RUN_CONFIGURATION | 0.0
+sp_serverless_probe | 2026-11-17T05:49:59.105Z | ERROR | RESOURCE_NOT_FOUND | 0.0
+zeroops_load_orders | 2026-11-17T04:30:05.768Z | ERROR | RUN_EXECUTION_ERROR | 0.3
+zeroops_load_orders | 2026-11-17T04:25:03.862Z | ERROR | RUN_EXECUTION_ERROR | 0.4
+zeroops_load_orders | 2026-11-17T03:16:21.999Z | ERROR | RUN_EXECUTION_ERROR | 0.3
+zeroops_load_orders | 2026-11-17T03:15:55.015Z | ERROR | RUN_EXECUTION_ERROR | 0.3
+zeroops_load_orders | 2026-11-17T03:14:37.876Z | ERROR | RUN_EXECUTION_ERROR | 0.4
+zeroops_load_orders | 2026-11-17T02:58:10.528Z | ERROR | RUN_EXECUTION_ERROR | 0.7

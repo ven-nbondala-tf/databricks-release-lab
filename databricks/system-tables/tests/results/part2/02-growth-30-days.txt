@@ -1,0 +1,12 @@
+02-growth-30-days: SUCCEEDED 
+table | first_seen | then_mb | now_mb | growth_mb
+<catalog>.jct_demo.bronze_customers | 2026-11-09 | 0.01 | 0.02 | 0.0
+<catalog>.ops.incident_reports | 2026-11-12 | 0.15 | 0.15 | 0.0
+<catalog>.advisor.advisor_untagged | 2026-11-28 | 0.02 | 0.02 | 0.0
+<catalog>.cost_demo.orders_by_customer | 2026-11-24 | 0.42 | 0.42 | 0.0
+<catalog>.failure_demo.customers | 2026-11-12 | 0.0 | 0.0 | 0.0
+<catalog>.forecast_demo.returns_daily | 2026-11-22 | 0.01 | 0.01 | 0.0
+<catalog>.forecast_demo.sales_daily | 2026-11-22 | 0.02 | 0.02 | 0.0
+<catalog>.forecast_demo.fc_t5_v2_promo_past | 2026-11-22 | 0.0 | 0.0 | 0.0
+<catalog>.forecast_demo.fc_t3_v2_holidays | 2026-11-22 | 0.0 | 0.0 | 0.0
+workspace.default.raw_orders | 2026-11-04 | 0.0 | 0.0 | 0.0

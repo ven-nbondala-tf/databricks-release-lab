@@ -1,0 +1,12 @@
+06-pipeline-update-durations: SUCCEEDED 
+pipeline | started | result_state | minutes
+[dev <user>] airlines_bronze_pipeline | 2026-11-04T01:58:55.115Z | COMPLETED | 23.1
+[dev <user>] airlines_silver_pipeline | 2026-11-04T02:22:46.785Z | COMPLETED | 8.6
+[dev <user>] airlines_bronze_pipeline | 2026-11-04T01:48:01.569Z | FAILED | 5.3
+[dev <user>] airlines_bronze_pipeline | 2026-11-04T01:56:16.133Z | CANCELED | 2.2
+[dev <user>] airlines_bronze_pipeline | 2026-11-04T01:54:44.687Z | FAILED | 1.5
+[dev <user>] airlines_bronze_pipeline | 2026-11-05T06:00:10.792Z | COMPLETED | 1.1
+[dev <user>] airlines_bronze_pipeline | 2026-11-08T06:00:07.955Z | COMPLETED | 1.1
+[dev <user>] airlines_bronze_pipeline | 2026-11-06T06:00:10.738Z | COMPLETED | 1.1
+[dev <user>] airlines_bronze_pipeline | 2026-11-04T06:00:09.366Z | COMPLETED | 1.0
+[dev <user>] airlines_bronze_pipeline | 2026-11-07T06:00:05.597Z | COMPLETED | 1.0

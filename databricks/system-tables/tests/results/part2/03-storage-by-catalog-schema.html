@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;padding:28px;background:#F7F5F0;font-family:Inter,Helvetica,Arial,sans-serif;color:#1E2329;width:1120px}
+pre{background:#1E2329;color:#E8E6E1;border-radius:10px;padding:16px 20px;font:14px/1.45 ui-monospace,Menlo,monospace;margin:0 0 16px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #D9D5CC;font-size:14px}
+th{background:#ECE9E2;text-align:left;padding:8px 12px}td{padding:8px 12px;border-top:1px solid #E5E2DA;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+</style></head><body><pre>-- Storage by catalog and schema in the latest snapshot.
+SELECT catalog_name, schema_name, COUNT(*) AS tables, ROUND(SUM(active_bytes) / 1e6, 2) AS active_mb
+FROM system.storage.table_metrics_history
+WHERE snapshot_date = (SELECT MAX(snapshot_date) FROM system.storage.table_metrics_history)
+  AND table_dropped_time IS NULL
+GROUP BY catalog_name, schema_name
+ORDER BY SUM(active_bytes) DESC
+LIMIT 10;</pre><table><tr><th>catalog_name</th><th>schema_name</th><th>tables</th><th>active_mb</th></tr><tr><td><catalog></td><td>cost_demo</td><td>1</td><td>0.42</td></tr><tr><td><catalog></td><td>ops</td><td>1</td><td>0.15</td></tr><tr><td><catalog></td><td>advisor</td><td>3</td><td>0.07</td></tr><tr><td><catalog></td><td>advisor_synthetic</td><td>3</td><td>0.07</td></tr><tr><td><catalog></td><td>forecast_demo</td><td>12</td><td>0.06</td></tr><tr><td><catalog></td><td>jct_demo</td><td>4</td><td>0.05</td></tr><tr><td><catalog></td><td>dash_demo</td><td>1</td><td>0.04</td></tr><tr><td><catalog></td><td>mvst_demo</td><td>5</td><td>0.02</td></tr><tr><td><catalog></td><td>zerobus_demo</td><td>2</td><td>0.02</td></tr><tr><td><catalog></td><td>tags_demo</td><td>3</td><td>0.0</td></tr></table></body></html>

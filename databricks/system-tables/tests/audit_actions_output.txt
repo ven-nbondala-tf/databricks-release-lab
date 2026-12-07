@@ -1,0 +1,3 @@
+SUCCEEDED 
+['service_name', 'action_name', 'count(1)']
+['unityCatalog', 'updatePermissions', '48']

@@ -1,0 +1,11 @@
+syntax = "proto2";
+
+message OrderEvent {
+	required string event_id = 1;
+	optional string order_id = 2;
+	optional string customer_id = 3;
+	optional string event_type = 4;
+	optional double amount = 5;
+	optional string currency = 6;
+	optional int64 event_time = 7;
+}

@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;padding:28px;background:#F7F5F0;font-family:Inter,Helvetica,Arial,sans-serif;color:#1E2329;width:1120px}
+pre{background:#1E2329;color:#E8E6E1;border-radius:10px;padding:16px 20px;font:14px/1.45 ui-monospace,Menlo,monospace;margin:0 0 16px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #D9D5CC;font-size:14px}
+th{background:#ECE9E2;text-align:left;padding:8px 12px}td{padding:8px 12px;border-top:1px solid #E5E2DA;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+</style></head><body><pre>-- How much Zerobus Ingest committed per table in the last 30 days.
+SELECT table_name AS table, COUNT(*) AS commits,
+       SUM(committed_records) AS records, ROUND(SUM(committed_bytes) / 1e6, 2) AS mb
+FROM system.lakeflow.zerobus_ingest
+WHERE commit_time &gt;= date_sub(current_date(), 30)
+GROUP BY table_name
+ORDER BY records DESC
+LIMIT 10;</pre><table><tr><th>table</th><th>commits</th><th>records</th><th>mb</th></tr><tr><td><catalog>.zerobus_demo.order_events</td><td>75</td><td>26702</td><td>3.85</td></tr><tr><td><catalog>.zerobus_demo.probe_events</td><td>1</td><td>1</td><td>0.0</td></tr></table></body></html>

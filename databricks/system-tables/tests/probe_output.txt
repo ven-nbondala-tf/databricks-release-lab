@@ -1,0 +1,63 @@
+SHOW SCHEMAS IN system: SUCCEEDED 
+schemas: access, ai, ai_gateway, billing, compute, lakeflow, mlflow, query, serving, sharing, storage
+
+[access] 8 objects
+  system.access.assistant_events                           rows=223
+  system.access.audit                                      rows=95410
+  system.access.clean_room_events                          rows=0
+  system.access.column_lineage                             rows=6806
+  system.access.inbound_network                            rows=0
+  system.access.outbound_network                           rows=0
+  system.access.table_lineage                              rows=1415
+  system.access.workspaces_latest                          rows=1
+
+[ai] 0 objects
+
+[ai_gateway] 2 objects
+  system.ai_gateway.external_model_spend                       rows=0
+  system.ai_gateway.usage                                      rows=0
+
+[billing] 4 objects
+  system.billing.account_prices                             rows=0
+  system.billing.attributed_cost                            rows=0
+  system.billing.list_prices                                rows=892
+  system.billing.usage                                      rows=2663
+
+[compute] 7 objects
+  system.compute.clusters                                   rows=0
+  system.compute.instance_events                            rows=0
+  system.compute.instance_pools                             rows=0
+  system.compute.node_timeline                              rows=0
+  system.compute.node_types                                 rows=653
+  system.compute.warehouse_events                           rows=342
+  system.compute.warehouses                                 rows=1
+
+[lakeflow] 8 objects
+  system.lakeflow.job_run_timeline                           rows=217
+  system.lakeflow.job_task_run_timeline                      rows=280
+  system.lakeflow.job_tasks                                  rows=127
+  system.lakeflow.jobs                                       rows=72
+  system.lakeflow.pipeline_update_timeline                   rows=72
+  system.lakeflow.pipelines                                  rows=35
+  system.lakeflow.zerobus_ingest                             rows=76
+  system.lakeflow.zerobus_stream                             rows=166
+
+[mlflow] 3 objects
+  system.mlflow.experiments_latest                         rows=0
+  system.mlflow.run_metrics_history                        rows=0
+  system.mlflow.runs_latest                                rows=0
+
+[query] 1 objects
+  system.query.history                                    rows=2059
+
+[serving] 2 objects
+  system.serving.endpoint_usage                             rows=0
+  system.serving.served_entities                            rows=0
+
+[sharing] 1 objects
+  system.sharing.materialization_history                    rows=0
+
+[storage] 3 objects
+  system.storage.auto_upgrade_operations_history            rows=0
+  system.storage.predictive_optimization_operations_history rows=110
+  system.storage.table_metrics_history                      rows=669
