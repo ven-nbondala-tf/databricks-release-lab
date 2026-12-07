@@ -1,5 +1,7 @@
 # Databricks Spend Dashboard
 
+Guide on Medium: [Spend Dashboard in Databricks: Build It from System Tables](https://medium.com/@nagarajubru/spend-dashboard-in-databricks-build-it-from-system-tables-e733abc09323)
+
 An AI/BI dashboard that shows what your Databricks usage costs, which products, workspaces, objects, users and tags drive it, and how it compares with the previous period.
 
 A job rebuilds a small set of summary tables once a day from the billing system tables. The dashboard reads only those tables, so pages stay fast and viewers do not need access to the system tables.
