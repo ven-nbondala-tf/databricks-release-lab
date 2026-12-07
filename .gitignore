@@ -9,3 +9,6 @@ __pycache__/
 .venv/
 notes/
 .vscode/
+
+# local working files: tests, logs, drafts, exports, original reference, BRD
+_local/

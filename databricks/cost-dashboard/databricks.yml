@@ -1,0 +1,115 @@
+bundle:
+  name: spend-dashboard
+
+variables:
+  catalog:
+    description: Catalog that holds the summary schema
+    default: main
+  schema:
+    description: Schema that holds the summary tables
+    default: spend_dashboard
+  warehouse_id:
+    description: SQL warehouse that runs the refresh job
+  embed_credentials:
+    description: true publishes the dashboard with the deployer's credentials, so viewers need no access to the tables
+    default: false
+  schedule_status:
+    description: Set to PAUSED to deploy the daily schedule without running it
+    default: UNPAUSED
+
+resources:
+  dashboards:
+    spend_dashboard:
+      display_name: Databricks Spend Dashboard
+      file_path: ./databricks-spend-dashboard.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${var.schema}
+      embed_credentials: ${var.embed_credentials}
+
+  jobs:
+    spend_dashboard_refresh:
+      name: spend-dashboard-refresh
+      max_concurrent_runs: 1
+      parameters:
+        # incremental rebuilds the last 7 days. backfill rebuilds the last 13 months.
+        - name: mode
+          default: incremental
+      schedule:
+        quartz_cron_expression: "0 30 4 * * ?"
+        timezone_id: UTC
+        pause_status: ${var.schedule_status}
+      tasks:
+        - task_key: setup
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ./sql/00_setup.sql
+            parameters: &params
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              mode: "{{job.parameters.mode}}"
+        - task_key: dimensions
+          depends_on:
+            - task_key: setup
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ./sql/10_dimensions.sql
+            parameters: *params
+        - task_key: fact_spend_daily
+          depends_on:
+            - task_key: dimensions
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ./sql/20_fact_spend.sql
+            parameters: *params
+        - task_key: fact_job_runs_daily
+          depends_on:
+            - task_key: fact_spend_daily
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ./sql/25_fact_job_runs.sql
+            parameters: *params
+        - task_key: fact_spend_tag
+          depends_on:
+            - task_key: fact_spend_daily
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ./sql/22_fact_spend_tag.sql
+            parameters: *params
+        - task_key: checks
+          depends_on:
+            - task_key: fact_job_runs_daily
+            - task_key: fact_spend_tag
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ./sql/30_checks.sql
+            parameters: *params
+        - task_key: record_refresh
+          depends_on:
+            - task_key: checks
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ./sql/35_meta.sql
+            parameters: *params
+        - task_key: assert_checks
+          depends_on:
+            - task_key: record_refresh
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ./sql/40_assert.sql
+            parameters: *params
+
+targets:
+  prod:
+    default: true
+    mode: production
+    workspace:
+      root_path: /Workspace/Deployments/${bundle.name}/${bundle.target}
