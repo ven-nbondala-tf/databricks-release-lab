@@ -10,6 +10,8 @@ __pycache__/
 notes/
 .vscode/
 
+# local working files: tests, logs, drafts, exports, original reference, BRD
+_local/
 # local test tokens, never commit
 databricks/token-scopes/tests/.tokens.json
 databricks/token-scopes/tests/.sp.json
