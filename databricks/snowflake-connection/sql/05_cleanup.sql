@@ -5,7 +5,8 @@ DROP CONNECTION IF EXISTS lab_snowflake;
 -- Also drop any other connections and catalogs you created, and the secret scope:
 --   databricks secrets delete-scope <scope>
 
--- Snowflake side.
+-- Snowflake side. Skip DROP DATABASE if you used your own data.
+-- Also drop the Entra ID and Okta security integrations and their users if you created them.
 USE ROLE ACCOUNTADMIN;
 DROP USER IF EXISTS LAB_DBX_SVC;
 DROP USER IF EXISTS LAB_PWD_USER;
