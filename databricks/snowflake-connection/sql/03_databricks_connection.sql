@@ -2,9 +2,9 @@
 -- Keep credentials in a secret scope, not in the statement. Create the secrets with the CLI first:
 --   databricks secrets create-scope <scope>
 --   databricks secrets put-secret <scope> <user-key> --string-value "LAB_DBX_SVC"
---   databricks secrets put-secret <scope> <private-key-key> --string-value "$(grep -v 'PRIVATE KEY' rsa_key.p8 | tr -d '\n')"
--- Password, PEM and access token connections, and M2M OAuth, can be created in SQL.
--- OAuth User to Machine needs the browser sign-in, so create it in the UI.
+--   grep -v 'PRIVATE KEY' rsa_key.p8 | tr -d '\n' | databricks secrets put-secret <scope> <private-key-key>
+-- Password, PEM, access token and M2M connections can be created in SQL.
+-- U2M needs a browser sign-in, so create it in Catalog Explorer.
 CREATE CONNECTION lab_snowflake TYPE snowflake
 OPTIONS (
   host '<account>.snowflakecomputing.com',
@@ -31,8 +31,7 @@ FROM lab_snowflake_catalog.sales.orders
 WHERE status = 'PAID' AND updated_at >= TIMESTAMP '2026-01-01'
 GROUP BY customer_id ORDER BY total DESC LIMIT 10;
 
--- Share the catalog with a group. Grant USE CONNECTION only to people who build on the connection itself.
+-- Share the catalog with a group.
 GRANT USE CATALOG ON CATALOG lab_snowflake_catalog TO `<group>`;
 GRANT USE SCHEMA ON CATALOG lab_snowflake_catalog TO `<group>`;
 GRANT SELECT ON CATALOG lab_snowflake_catalog TO `<group>`;
-GRANT USE CONNECTION ON CONNECTION lab_snowflake TO `<group>`;
