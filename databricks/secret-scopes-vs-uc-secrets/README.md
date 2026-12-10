@@ -1,5 +1,7 @@
 # Databricks secret scopes vs Unity Catalog secrets
 
+Medium article: https://medium.com/@nagarajubru/databricks-secret-scopes-vs-unity-catalog-secrets-023009ef420f
+
 Companion code for the article "Databricks Secret Scopes vs Unity Catalog Secrets".
 
 ## What it does
