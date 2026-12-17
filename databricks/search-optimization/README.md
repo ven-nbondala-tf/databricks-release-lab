@@ -1,5 +1,7 @@
 # Search optimization in Databricks: tested on 200 million rows
 
+Medium article: https://medium.com/@nagarajubru/search-optimization-in-databricks-tested-on-200m-rows-3bcee2de5aea
+
 Companion code for the guide on search optimization in Databricks. It builds a 200-million-row log table, times eight text filters before and after enabling search optimization, and records the limits and exact errors.
 
 Tested on a serverless SQL warehouse, Databricks SQL 2026.48. Facts marked "(tested)" come from these runs. Every other fact comes from the documentation and carries a link.
