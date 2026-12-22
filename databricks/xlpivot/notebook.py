@@ -87,8 +87,8 @@ print("saved", OUT)
 # Step 5: read the file back. The pivot cells hold real numbers, so pandas and Spark see them.
 import pandas as pd
 
-back = pd.read_excel(OUT, sheet_name="Summary", header=None, skiprows=2, usecols="A:D", nrows=5)
-display(spark.createDataFrame(back.astype(str)))
+back = pd.read_excel(OUT, sheet_name="Summary", skiprows=3, usecols="A:D", nrows=4)
+display(back)
 
 # COMMAND ----------
 
